@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  color     String      @default("#3B82F6")
+  createdAt DateTime    @default(now())
+  entries   Entry[]
+  recurring Recurring[]
+}
+
+model Recurring {
+  id          String    @id @default(cuid())
+  type        String    @default("EXPENSE")
+  description String
+  amountCents Int
+  dayOfMonth  Int
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  startMonth  String
+  endMonth    String?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  entries     Entry[]
+}
+
+model Entry {
+  id                 String     @id @default(cuid())
+  type               String     @default("EXPENSE")
+  description        String
+  amountCents        Int
+  dueDate            DateTime
+  monthKey           String
+  paid               Boolean    @default(false)
+  paidAt             DateTime?
+  categoryId         String?
+  category           Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  recurringId        String?
+  recurring          Recurring? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  loanId             String?
+  loan               Loan?      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  cardId             String?
+  card               Card?      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  installmentGroupId String?
+  installmentNumber  Int?
+  installmentTotal   Int?
+  createdAt          DateTime   @default(now())
+
+  @@unique([recurringId, monthKey])
+  @@unique([cardId, monthKey])
+  @@unique([loanId, monthKey])
+  @@index([monthKey])
+  @@index([installmentGroupId])
+}
+
+model Module {
+  key      String  @id
+  enabled  Boolean @default(false)
+  position Int     @default(0)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Card {
+  id         String         @id @default(cuid())
+  name       String
+  brand      String         @default("OTHER")
+  last4      String?
+  limitCents Int
+  closingDay Int
+  dueDay     Int
+  color      String         @default("#8B5CF6")
+  createdAt  DateTime       @default(now())
+  purchases  CardPurchase[]
+  entries    Entry[]
+}
+
+model CardPurchase {
+  id                 String   @id @default(cuid())
+  cardId             String
+  card               Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  description        String
+  amountCents        Int
+  purchaseDate       DateTime
+  invoiceMonth       String
+  installmentGroupId String?
+  installmentNumber  Int?
+  installmentTotal   Int?
+  createdAt          DateTime @default(now())
+
+  @@index([cardId, invoiceMonth])
+  @@index([installmentGroupId])
+}
+
+model ValeCategory {
+  id       String        @id @default(cuid())
+  name     String        @unique
+  color    String        @default("#22C55E")
+  expenses ValeExpense[]
+}
+
+model ValeExpense {
+  id          String       @id @default(cuid())
+  categoryId  String
+  category    ValeCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  description String
+  amountCents Int
+  date        DateTime
+  monthKey    String
+  createdAt   DateTime     @default(now())
+
+  @@index([monthKey])
+}
+
+model ValeCredit {
+  id          String   @id @default(cuid())
+  amountCents Int
+  date        DateTime
+  monthKey    String
+  createdAt   DateTime @default(now())
+
+  @@index([monthKey])
+}
+
+model Loan {
+  id               String   @id @default(cuid())
+  name             String
+  principalCents   Int
+  interestRate     Float?
+  installments     Int
+  installmentCents Int
+  firstDueDate     DateTime
+  createdAt        DateTime @default(now())
+  entries          Entry[]
+  kind             String   @default("LOAN")
+  vehicleId        String?
+  vehicle          Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+}
+
+model Vehicle {
+  id           String        @id @default(cuid())
+  name         String
+  brand        String
+  model        String
+  year         Int?
+  plate        String?
+  currentKm    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  maintenances Maintenance[]
+  fuelEntries  FuelEntry[]
+  loans        Loan[]
+}
+
+model Maintenance {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  amountCents Int
+  date        DateTime
+  km          Int?
+  createdAt   DateTime @default(now())
+  vehicleId   String?
+  vehicle     Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+}
+
+model FuelEntry {
+  id          String   @id @default(cuid())
+  amountCents Int
+  date        DateTime
+  monthKey    String
+  liters      Float?
+  km          Int?
+  createdAt   DateTime @default(now())
+  vehicleId   String?
+  vehicle     Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([monthKey])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String
+  createdAt DateTime @default(now())
+  tasks     Task[]
+}
+
+model Task {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  date        String
+  deadline    String?
+  priority    Int              @default(4)
+  repeatDays  String?
+  createdAt   DateTime         @default(now())
+  tags        Tag[]
+  completions TaskCompletion[]
+}
+
+model TaskCompletion {
+  id            String   @id @default(cuid())
+  taskId        String
+  task          Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  occurrenceDay String
+  completedDay  String
+  completedAt   DateTime @default(now())
+
+  @@unique([taskId, occurrenceDay])
+  @@index([completedDay])
+}

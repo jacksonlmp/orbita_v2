@@ -1,0 +1,50 @@
+import {
+  Activity,
+  BarChart3,
+  CalendarCheck,
+  CalendarDays,
+  Fuel,
+  Gauge,
+  Landmark,
+  Wrench,
+  BookOpen,
+  Car,
+  CreditCard,
+  Ticket,
+  FolderKanban,
+  ListChecks,
+  Puzzle,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+
+const icons: Record<string, LucideIcon> = {
+  wallet: Wallet,
+  activity: Activity,
+  'credit-card': CreditCard,
+  ticket: Ticket,
+  landmark: Landmark,
+  'calendar-check': CalendarCheck,
+  'calendar-days': CalendarDays,
+  'bar-chart': BarChart3,
+  gauge: Gauge,
+  wrench: Wrench,
+  fuel: Fuel,
+  'folder-kanban': FolderKanban,
+  car: Car,
+  'list-checks': ListChecks,
+  'book-open': BookOpen,
+};
+
+export function ModuleIcon({
+  name,
+  size = 18,
+  className,
+}: {
+  name: string;
+  size?: number;
+  className?: string;
+}) {
+  const Icon = icons[name] ?? Puzzle;
+  return <Icon size={size} className={className} />;
+}
