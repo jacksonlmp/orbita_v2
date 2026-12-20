@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { NextResponse } from 'next/server';
 import { ZodError, type ZodTypeAny, z } from 'zod';
 
@@ -37,6 +38,17 @@ export function handle<Args extends unknown[]>(fn: (...args: Args) => Promise<Re
           { error: error.issues[0]?.message ?? 'Dados inválidos', issues: error.issues },
           { status: 422 },
         );
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2002') {
+          return NextResponse.json({ error: 'Já existe um registro com esses dados' }, { status: 409 });
+        }
+        if (error.code === 'P2003') {
+          return NextResponse.json({ error: 'Um registro relacionado não existe mais' }, { status: 422 });
+        }
+        if (error.code === 'P2025') {
+          return NextResponse.json({ error: 'Registro não encontrado' }, { status: 404 });
+        }
       }
       console.error(error);
       return NextResponse.json({ error: 'Erro interno' }, { status: 500 });

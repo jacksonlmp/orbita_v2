@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isISODate, isMonthKey } from './dates';
+import { isISODate, isMonthKey, parseISODate } from './dates';
 
 const isoDate = z.string().refine(isISODate, 'Data inválida');
 const monthKey = z.string().refine(isMonthKey, 'Mês inválido');
@@ -186,4 +186,13 @@ export const tagSchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Cor inválida'),
 });
 
-export const rangeQuerySchema = z.object({ from: isoDate, to: isoDate });
+const MAX_RANGE_DAYS = 400;
+
+export const rangeQuerySchema = z
+  .object({ from: isoDate, to: isoDate })
+  .refine((range) => range.from <= range.to, 'Período inválido')
+  .refine(
+    (range) =>
+      (parseISODate(range.to).getTime() - parseISODate(range.from).getTime()) / 86_400_000 < MAX_RANGE_DAYS,
+    `Período máximo de ${MAX_RANGE_DAYS} dias`,
+  );

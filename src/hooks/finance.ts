@@ -94,6 +94,7 @@ export function useFinanceMutation<TVariables, TResult = unknown>(
       await invalidate();
       toast.success(resolveMessage(successMessage, variables));
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 }
 
@@ -111,6 +112,7 @@ export function useCategoryMutation<TVariables, TResult = unknown>(
       await invalidate();
       toast.success(resolveMessage(successMessage, variables));
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 }
 

@@ -1,5 +1,6 @@
 import type { Tag, Task, TaskCompletion } from '@prisma/client';
 import { prisma } from '@/lib/db';
+import { badRequest } from '@/lib/http';
 import { todayISO } from '@/lib/dates';
 import {
   currentStreak,
@@ -77,8 +78,11 @@ export async function updateTask(id: string, input: TaskInput): Promise<boolean>
         tags: { set: input.tagIds.map((tagId) => ({ id: tagId })) },
       },
     });
-    if (!recurring && existing.date !== input.date) {
-      await tx.taskCompletion.updateMany({ where: { taskId: id }, data: { occurrenceDay: input.date } });
+    if (!recurring && existing.repeatDays === null && existing.date !== input.date) {
+      await tx.taskCompletion.updateMany({
+        where: { taskId: id, occurrenceDay: existing.date },
+        data: { occurrenceDay: input.date },
+      });
     }
   });
   return true;
@@ -87,9 +91,13 @@ export async function updateTask(id: string, input: TaskInput): Promise<boolean>
 export async function moveTask(id: string, date: string): Promise<boolean> {
   const existing = await prisma.task.findUnique({ where: { id } });
   if (!existing) return false;
+  if (existing.repeatDays) throw badRequest('Tarefas recorrentes não podem ser movidas para outro dia');
   await prisma.$transaction([
     prisma.task.update({ where: { id }, data: { date } }),
-    prisma.taskCompletion.updateMany({ where: { taskId: id }, data: { occurrenceDay: date } }),
+    prisma.taskCompletion.updateMany({
+      where: { taskId: id, occurrenceDay: existing.date },
+      data: { occurrenceDay: date },
+    }),
   ]);
   return true;
 }

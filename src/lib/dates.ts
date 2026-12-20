@@ -6,7 +6,11 @@ const formatKey = (year: number, month: number): MonthKey => `${year}-${pad(mont
 
 export const isMonthKey = (value: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 
-export const isISODate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value);
+export const isISODate = (value: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = parseISODate(value);
+  return !Number.isNaN(parsed.getTime()) && toISODate(parsed) === value;
+};
 
 export function parseMonthKey(key: MonthKey) {
   const [year, month] = key.split('-').map(Number);

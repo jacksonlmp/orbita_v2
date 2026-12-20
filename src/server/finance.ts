@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Prisma, type Category, type Entry, type Recurring } from '@prisma/client';
 import { prisma } from '@/lib/db';
+import { badRequest } from '@/lib/http';
 import {
   addMonths,
   currentMonthKey,
@@ -250,8 +251,12 @@ export async function updateEntry(
   if (data.amountCents !== undefined) update.amountCents = data.amountCents;
   if (data.categoryId !== undefined) update.categoryId = data.categoryId;
   if (data.dueDate !== undefined) {
+    const monthKey = monthKeyOf(data.dueDate);
+    if (current.recurringId && monthKey !== current.monthKey) {
+      throw badRequest('Lançamentos recorrentes só podem mudar de dia dentro do mesmo mês');
+    }
     update.dueDate = parseISODate(data.dueDate);
-    update.monthKey = monthKeyOf(data.dueDate);
+    update.monthKey = monthKey;
   }
   if (data.paid !== undefined) {
     update.paid = data.paid;

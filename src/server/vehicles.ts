@@ -31,7 +31,6 @@ export async function getSelectedVehicleId(): Promise<string | null> {
   if (vehicles.length === 0) return null;
   const stored = await prisma.setting.findUnique({ where: { key: SELECTED_KEY } });
   const selected = vehicles.find((vehicle) => vehicle.id === stored?.value) ?? vehicles[0];
-  await adoptOrphans(vehicles[0].id);
   return selected.id;
 }
 
@@ -59,7 +58,9 @@ export async function selectVehicle(id: string): Promise<boolean> {
 }
 
 export async function createVehicle(input: VehicleInput): Promise<VehicleDTO> {
+  const isFirst = (await prisma.vehicle.count()) === 0;
   const vehicle = await prisma.vehicle.create({ data: input });
+  if (isFirst) await adoptOrphans(vehicle.id);
   await selectVehicle(vehicle.id);
   return toVehicleDTO(vehicle);
 }

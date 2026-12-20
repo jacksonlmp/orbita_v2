@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Card, CardPurchase, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
+import { badRequest } from '@/lib/http';
 import { dateFor, parseISODate, toISODate, todayISO } from '@/lib/dates';
 import { buildCardInstallments } from '@/domain/finance/cards';
 import type { CardBrand, CardDTO, CardPurchaseDTO, InvoiceDTO } from '@/types/cards';
@@ -64,6 +65,14 @@ export async function syncInvoice(cardId: string, month: string): Promise<void> 
   const total = sum._sum.amountCents ?? 0;
   const existing = await prisma.entry.findFirst({ where: { cardId, monthKey: month } });
 
+  if (existing?.paid) {
+    await prisma.entry.update({
+      where: { id: existing.id },
+      data: { description: `Fatura ${card.name}`, dueDate: dateFor(month, card.dueDay) },
+    });
+    return;
+  }
+
   if (total === 0) {
     if (existing) await prisma.entry.delete({ where: { id: existing.id } });
     return;
@@ -79,6 +88,14 @@ export async function syncInvoice(cardId: string, month: string): Promise<void> 
   } else {
     await prisma.entry.create({ data: { ...data, type: 'EXPENSE', monthKey: month, cardId } });
   }
+}
+
+async function assertInvoicesOpen(cardId: string, months: string[]): Promise<void> {
+  const paid = await prisma.entry.findFirst({
+    where: { cardId, monthKey: { in: months }, paid: true },
+    select: { monthKey: true },
+  });
+  if (paid) throw badRequest(`A fatura de ${paid.monthKey} já está paga e não pode ser alterada`);
 }
 
 export async function syncAllInvoices(cardId: string): Promise<void> {
@@ -105,6 +122,10 @@ export async function createPurchases(
   if (!card) return 0;
   const plan = buildCardInstallments({ ...input, closingDay: card.closingDay, dueDay: card.dueDay });
   const groupId = input.count > 1 ? randomUUID() : null;
+  await assertInvoicesOpen(
+    cardId,
+    plan.map((item) => item.invoiceMonth),
+  );
   await prisma.$transaction(
     plan.map((item) =>
       prisma.cardPurchase.create({
@@ -138,6 +159,7 @@ export async function deletePurchase(id: string, scope: 'one' | 'following' | 'a
           }
         : { installmentGroupId: purchase.installmentGroupId };
   const affected = await prisma.cardPurchase.findMany({ where, select: { invoiceMonth: true } });
+  await assertInvoicesOpen(purchase.cardId, [...new Set(affected.map((item) => item.invoiceMonth))]);
   const result = await prisma.cardPurchase.deleteMany({ where });
   for (const month of new Set(affected.map((item) => item.invoiceMonth))) {
     await syncInvoice(purchase.cardId, month);
