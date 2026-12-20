@@ -1,0 +1,189 @@
+import { z } from 'zod';
+import { isISODate, isMonthKey } from './dates';
+
+const isoDate = z.string().refine(isISODate, 'Data inválida');
+const monthKey = z.string().refine(isMonthKey, 'Mês inválido');
+const entryType = z.enum(['INCOME', 'EXPENSE']);
+const amountCents = z.number().int().positive('Informe um valor maior que zero').max(100_000_000_00);
+const description = z.string().trim().min(1, 'Informe uma descrição').max(120);
+const categoryId = z.string().min(1).nullable().optional();
+
+export const entryCreateSchema = z.object({
+  type: entryType,
+  description,
+  amountCents,
+  dueDate: isoDate,
+  categoryId,
+  paid: z.boolean().optional(),
+});
+
+export const entryUpdateSchema = z.object({
+  description: description.optional(),
+  amountCents: amountCents.optional(),
+  dueDate: isoDate.optional(),
+  categoryId,
+  paid: z.boolean().optional(),
+});
+
+export const installmentCreateSchema = z.object({
+  description,
+  totalCents: amountCents,
+  count: z.number().int().min(2, 'Mínimo de 2 parcelas').max(60, 'Máximo de 60 parcelas'),
+  firstDueDate: isoDate,
+  categoryId,
+});
+
+export const recurringCreateSchema = z.object({
+  type: entryType,
+  description,
+  amountCents,
+  dayOfMonth: z.number().int().min(1).max(31),
+  startMonth: monthKey,
+  endMonth: monthKey.nullable().optional(),
+  categoryId,
+});
+
+export const recurringUpdateSchema = z.object({
+  description: description.optional(),
+  amountCents: amountCents.optional(),
+  dayOfMonth: z.number().int().min(1).max(31).optional(),
+  endMonth: monthKey.nullable().optional(),
+  categoryId,
+});
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(1, 'Informe um nome').max(40),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida'),
+});
+
+export const settingsSchema = z.object({
+  openingBalanceCents: z.number().int().min(-100_000_000_00).max(100_000_000_00),
+});
+
+export const moduleUpdateSchema = z.object({ enabled: z.boolean() });
+
+export const monthQuerySchema = monthKey;
+
+export const cardSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome do cartão').max(40),
+  brand: z.enum(['VISA', 'MASTERCARD', 'ELO', 'AMEX', 'HIPERCARD', 'OTHER']),
+  last4: z
+    .string()
+    .regex(/^\d{4}$/, 'Informe os 4 últimos dígitos')
+    .nullable()
+    .optional(),
+  limitCents: z.number().int().positive('Informe o limite total').max(100_000_000_00),
+  closingDay: z.number().int().min(1).max(31),
+  dueDay: z.number().int().min(1).max(31),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida'),
+});
+
+export const cardPurchaseSchema = z.object({
+  description,
+  totalCents: amountCents,
+  count: z.number().int().min(1).max(60, 'Máximo de 60 parcelas'),
+  purchaseDate: isoDate,
+});
+
+export const valeExpenseSchema = z.object({
+  categoryId: z.string().min(1, 'Selecione uma categoria'),
+  description,
+  amountCents,
+  date: isoDate,
+});
+
+export const valeCreditSchema = z.object({
+  amountCents,
+  date: isoDate,
+});
+
+export const valeSettingsSchema = z.object({
+  monthlyCents: z.number().int().positive('Informe um valor maior que zero').max(100_000_000_00),
+});
+
+export const loanSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Informe o nome do empréstimo').max(60),
+    principalCents: z.number().int().positive('Informe o valor total do empréstimo').max(100_000_000_00),
+    interestRate: z.number().min(0, 'Juros inválidos').max(100, 'Juros inválidos').nullable(),
+    installments: z.number().int().min(1, 'Informe o número de parcelas').max(480),
+    installmentCents: z.number().int().positive('Informe o valor da parcela').max(100_000_000_00),
+    firstDueDate: isoDate,
+    kind: z.enum(['LOAN', 'FINANCING']).default('LOAN'),
+    paidInstallments: z.number().int().min(0).default(0),
+  })
+  .refine((value) => value.paidInstallments <= value.installments, {
+    message: 'As parcelas já pagas não podem passar do total de parcelas',
+    path: ['paidInstallments'],
+  });
+
+export const loanUpdateSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome do empréstimo').max(60),
+  principalCents: z.number().int().positive('Informe o valor total do empréstimo').max(100_000_000_00),
+  interestRate: z.number().min(0, 'Juros inválidos').max(100, 'Juros inválidos').nullable(),
+  installmentCents: z.number().int().positive('Informe o valor da parcela').max(100_000_000_00),
+});
+
+const optionalInt = (label: string) =>
+  z
+    .number()
+    .int(`${label} inválido`)
+    .min(0, `${label} inválido`)
+    .max(10_000_000, `${label} inválido`)
+    .nullable();
+
+export const vehicleSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome do veículo').max(60),
+  brand: z.string().trim().min(1, 'Informe a marca').max(40),
+  model: z.string().trim().min(1, 'Informe o modelo').max(60),
+  year: z.number().int().min(1950, 'Ano inválido').max(2100, 'Ano inválido').nullable(),
+  plate: z
+    .string()
+    .trim()
+    .max(10)
+    .transform((value) => value.toUpperCase())
+    .nullable(),
+  currentKm: z.number().int().min(0, 'Quilometragem inválida').max(10_000_000),
+});
+
+export const maintenanceSchema = z.object({
+  title: z.string().trim().min(1, 'Informe o título').max(80),
+  description: z.string().trim().max(1000).nullable(),
+  amountCents: z.number().int().min(0, 'Valor inválido').max(100_000_000_00),
+  date: isoDate,
+  km: optionalInt('Quilometragem'),
+});
+
+export const fuelSchema = z.object({
+  amountCents: z.number().int().positive('Informe o valor gasto').max(100_000_000_00),
+  date: isoDate,
+  liters: z.number().positive('Litros inválidos').max(1000).nullable(),
+  km: optionalInt('Quilometragem'),
+});
+
+export const selectedVehicleSchema = z.object({ id: z.string().min(1) });
+
+export const taskSchema = z.object({
+  title: z.string().trim().min(1, 'Informe o nome da tarefa').max(200),
+  description: z.string().trim().max(4000).nullable(),
+  date: isoDate,
+  deadline: isoDate.nullable(),
+  priority: z.number().int().min(1).max(4),
+  tagIds: z.array(z.string().min(1)).max(20),
+  repeatDays: z.array(z.number().int().min(0).max(6)).max(7),
+});
+
+export const taskCompleteSchema = z.object({
+  taskId: z.string().min(1),
+  day: isoDate,
+  done: z.boolean(),
+});
+
+export const taskMoveSchema = z.object({ date: isoDate });
+
+export const tagSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome da etiqueta').max(24),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Cor inválida'),
+});
+
+export const rangeQuerySchema = z.object({ from: isoDate, to: isoDate });
