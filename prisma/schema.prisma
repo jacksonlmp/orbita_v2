@@ -193,6 +193,7 @@ model Tag {
   color     String
   createdAt DateTime @default(now())
   tasks     Task[]
+  cards     BoardCard[]
 }
 
 model Task {
@@ -218,4 +219,88 @@ model TaskCompletion {
 
   @@unique([taskId, occurrenceDay])
   @@index([completedDay])
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  color       String
+  status      String      @default("ACTIVE")
+  startDate   String?
+  dueDate     String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  notes       Note[]
+  boards      Board[]
+  milestones  Milestone[]
+}
+
+model Note {
+  id        String      @id @default(cuid())
+  projectId String
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  content   String      @default("")
+  pinned    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  cards     BoardCard[]
+
+  @@unique([projectId, title])
+  @@index([projectId])
+}
+
+model Board {
+  id        String        @id @default(cuid())
+  projectId String
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int           @default(0)
+  createdAt DateTime      @default(now())
+  columns   BoardColumn[]
+
+  @@index([projectId])
+}
+
+model BoardColumn {
+  id       String      @id @default(cuid())
+  boardId  String
+  board    Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  name     String
+  position Int         @default(0)
+  isDone   Boolean     @default(false)
+  cards    BoardCard[]
+
+  @@index([boardId])
+}
+
+model BoardCard {
+  id          String      @id @default(cuid())
+  columnId    String
+  column      BoardColumn @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  position    Int         @default(0)
+  priority    Int         @default(4)
+  dueDate     String?
+  noteId      String?
+  note        Note?       @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  doneAt      String?
+  createdAt   DateTime    @default(now())
+  tags        Tag[]
+
+  @@index([columnId])
+  @@index([noteId])
+}
+
+model Milestone {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  date      String
+  done      Boolean @default(false)
+
+  @@index([projectId])
 }

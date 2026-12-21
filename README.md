@@ -1,6 +1,6 @@
 # Orbita v2
 
-Painel pessoal modular (Dashboard, Financeiro e, em breve, Projetos, Carro, TO DOs e Leitura).
+Painel pessoal modular (Dashboard, Financeiro, Projetos, Carro, TO DOs e, em breve, Leitura).
 
 Stack: Next.js 15 · Tailwind 3 · Prisma + SQLite · TanStack Query · Recharts · Vitest.
 

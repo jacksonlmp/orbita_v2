@@ -39,7 +39,14 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
     description: 'Acompanhe projetos, prazos e progresso.',
     icon: 'folder-kanban',
     href: '/projetos',
-    implemented: false,
+    children: [
+      { key: 'geral', name: 'Visão Geral', icon: 'folder-kanban', href: '/projetos', fixed: true },
+      { key: 'brainstorming', name: 'Notas e Grafo', icon: 'network', href: '/projetos/brainstorming' },
+      { key: 'quadros', name: 'Quadros', icon: 'kanban', href: '/projetos/quadros' },
+      { key: 'cronograma', name: 'Cronograma', icon: 'gantt-chart', href: '/projetos/cronograma' },
+      { key: 'relatorios', name: 'Relatórios', icon: 'bar-chart', href: '/projetos/relatorios' },
+    ],
+    implemented: true,
     defaultEnabled: false,
   },
   {

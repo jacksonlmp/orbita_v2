@@ -196,3 +196,92 @@ export const rangeQuerySchema = z
       (parseISODate(range.to).getTime() - parseISODate(range.from).getTime()) / 86_400_000 < MAX_RANGE_DAYS,
     `Período máximo de ${MAX_RANGE_DAYS} dias`,
   );
+
+const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Cor inválida');
+
+export const projectSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Informe o nome do projeto').max(80),
+    description: z.string().trim().max(4000).nullable(),
+    color: hexColor,
+    status: z.enum(['ACTIVE', 'PAUSED', 'DONE', 'ARCHIVED']).default('ACTIVE'),
+    startDate: isoDate.nullable(),
+    dueDate: isoDate.nullable(),
+  })
+  .refine((value) => !value.startDate || !value.dueDate || value.startDate <= value.dueDate, {
+    message: 'O prazo não pode ser anterior ao início',
+    path: ['dueDate'],
+  });
+
+export const noteCreateSchema = z.object({
+  projectId: z.string().min(1, 'Selecione um projeto'),
+  title: z.string().trim().min(1, 'Informe o título da nota').max(120),
+  content: z.string().max(200_000).default(''),
+  pinned: z.boolean().default(false),
+});
+
+export const noteUpdateSchema = z.object({
+  title: z.string().trim().min(1, 'Informe o título da nota').max(120).optional(),
+  content: z.string().max(200_000).optional(),
+  pinned: z.boolean().optional(),
+});
+
+export const boardCreateSchema = z.object({
+  projectId: z.string().min(1),
+  name: z.string().trim().min(1, 'Informe o nome do quadro').max(60),
+});
+
+export const boardUpdateSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome do quadro').max(60),
+});
+
+export const columnCreateSchema = z.object({
+  boardId: z.string().min(1),
+  name: z.string().trim().min(1, 'Informe o nome da coluna').max(40),
+  isDone: z.boolean().default(false),
+});
+
+export const columnUpdateSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome da coluna').max(40).optional(),
+  isDone: z.boolean().optional(),
+});
+
+export const columnMoveSchema = z.object({ columnId: z.string().min(1), index: z.number().int().min(0) });
+
+export const cardCreateSchema = z.object({
+  columnId: z.string().min(1),
+  title: z.string().trim().min(1, 'Informe o título do cartão').max(200),
+  description: z.string().trim().max(4000).nullable().default(null),
+  priority: z.number().int().min(1).max(4).default(4),
+  dueDate: isoDate.nullable().default(null),
+  noteId: z.string().min(1).nullable().default(null),
+  tagIds: z.array(z.string().min(1)).max(20).default([]),
+});
+
+export const cardUpdateSchema = z.object({
+  title: z.string().trim().min(1, 'Informe o título do cartão').max(200).optional(),
+  description: z.string().trim().max(4000).nullable().optional(),
+  priority: z.number().int().min(1).max(4).optional(),
+  dueDate: isoDate.nullable().optional(),
+  noteId: z.string().min(1).nullable().optional(),
+  tagIds: z.array(z.string().min(1)).max(20).optional(),
+});
+
+export const cardMoveSchema = z.object({
+  cardId: z.string().min(1),
+  columnId: z.string().min(1),
+  index: z.number().int().min(0),
+});
+
+export const milestoneSchema = z.object({
+  projectId: z.string().min(1),
+  title: z.string().trim().min(1, 'Informe o título do marco').max(120),
+  date: isoDate,
+  done: z.boolean().default(false),
+});
+
+export const milestoneUpdateSchema = z.object({
+  title: z.string().trim().min(1, 'Informe o título do marco').max(120).optional(),
+  date: isoDate.optional(),
+  done: z.boolean().optional(),
+});
