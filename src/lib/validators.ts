@@ -62,6 +62,8 @@ export const settingsSchema = z.object({
 
 export const moduleUpdateSchema = z.object({ enabled: z.boolean() });
 
+export const moduleOrderSchema = z.object({ keys: z.array(z.string()).max(50) });
+
 export const monthQuerySchema = monthKey;
 
 export const cardSchema = z.object({
@@ -284,4 +286,25 @@ export const milestoneUpdateSchema = z.object({
   title: z.string().trim().min(1, 'Informe o título do marco').max(120).optional(),
   date: isoDate.optional(),
   done: z.boolean().optional(),
+});
+
+const taxChargeSchema = z.object({
+  kind: z.enum(['IPVA', 'LICENSING', 'FIRE']),
+  totalCents: amountCents,
+  dates: z.array(isoDate).min(1, 'Informe a data').max(12),
+});
+
+export const vehicleTaxSchema = z.object({
+  year: z.number().int().min(2000, 'Ano inválido').max(2100, 'Ano inválido'),
+  charges: z
+    .array(taxChargeSchema)
+    .min(1, 'Informe ao menos um valor')
+    .max(3)
+    .refine((charges) => new Set(charges.map((c) => c.kind)).size === charges.length, 'Cobrança repetida'),
+});
+
+export const vehicleTaxUpdateSchema = z.object({
+  year: z.number().int().min(2000, 'Ano inválido').max(2100, 'Ano inválido'),
+  totalCents: amountCents,
+  dates: z.array(isoDate).min(1, 'Informe a data').max(12),
 });

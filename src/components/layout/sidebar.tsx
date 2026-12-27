@@ -1,12 +1,17 @@
 'use client';
 
 import clsx from 'clsx';
-import { LayoutDashboard, LayoutGrid, Orbit } from 'lucide-react';
-import Link from 'next/link';
+import { LayoutDashboard, LayoutGrid, Loader2, Orbit } from 'lucide-react';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useModules } from '@/hooks/finance';
 import { ModuleIcon } from '@/components/ui/module-icon';
 import { initials, profile } from '@/lib/profile';
+
+function NavIcon({ icon }: { icon: React.ReactNode }) {
+  const { pending } = useLinkStatus();
+  return <span className="shrink-0">{pending ? <Loader2 size={20} className="animate-spin" /> : icon}</span>;
+}
 
 function NavItem({
   href,
@@ -24,13 +29,13 @@ function NavItem({
       href={href}
       title={label}
       className={clsx(
-        'flex h-12 items-center gap-3 rounded-xl border px-3 text-base font-medium transition',
+        'flex h-11 shrink-0 items-center gap-3 rounded-xl border px-3 text-sm font-bold transition',
         active
           ? 'border-accent/40 bg-accent/15 text-white shadow-glow'
           : 'border-transparent text-gray-400 hover:bg-white/5 hover:text-gray-100',
       )}
     >
-      <span className="shrink-0">{icon}</span>
+      <NavIcon icon={icon} />
       <span className="hidden truncate lg:inline">{label}</span>
     </Link>
   );
@@ -47,10 +52,10 @@ export function Sidebar() {
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent-violet shadow-glow">
           <Orbit size={20} className="text-white" />
         </div>
-        <span className="hidden text-xl font-semibold tracking-tight text-white lg:inline">Orbita</span>
+        <span className="hidden text-lg font-bold tracking-tight text-white lg:inline">Orbita</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto">
+      <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <NavItem href="/" label="Dashboard" icon={<LayoutDashboard size={18} />} active={pathname === '/'} />
         {enabled.map((module) =>
           module.children.length > 0 ? (
@@ -100,7 +105,7 @@ export function Sidebar() {
           {initials(profile.name)}
         </div>
         <div className="hidden min-w-0 leading-tight lg:block">
-          <p className="truncate text-base font-medium text-gray-100">{profile.name}</p>
+          <p className="truncate text-sm font-medium text-gray-100">{profile.name}</p>
           <p className="text-xs text-gray-500">Minha conta</p>
         </div>
       </div>

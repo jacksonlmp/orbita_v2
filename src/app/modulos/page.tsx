@@ -5,6 +5,7 @@ import { Check, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
+import { SidebarOrder } from '@/components/modules/sidebar-order';
 import { ModuleIcon } from '@/components/ui/module-icon';
 import { useToast } from '@/components/ui/toast';
 import { useModuleMutation, useModules } from '@/hooks/finance';
@@ -56,6 +57,8 @@ export default function ModulosPage() {
           {modules ? ` (${activeCount} ativo${activeCount === 1 ? '' : 's'})` : ''}.
         </p>
       </div>
+
+      {modules && <SidebarOrder modules={modules} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading && [0, 1, 2].map((index) => <GlassCard key={index} className="h-52 animate-pulse" />)}

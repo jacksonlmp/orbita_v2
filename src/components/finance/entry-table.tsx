@@ -142,6 +142,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       </span>
                     )}
                     {entry.cardId && <Badge tone="info">Cartão</Badge>}
+                    {entry.vehicleTaxId && <Badge tone="info">Veículo</Badge>}
                     {entry.loanId && (
                       <Badge tone="info">
                         {entry.loanKind === 'FINANCING' ? 'Financiamento' : 'Empréstimo'}
@@ -192,7 +193,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                     >
                       {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
                     </IconButton>
-                    {!entry.cardId && !entry.loanId && (
+                    {!entry.cardId && !entry.loanId && !entry.vehicleTaxId && (
                       <>
                         <IconButton aria-label="Editar" onClick={() => onEdit(entry)}>
                           <Pencil size={15} />

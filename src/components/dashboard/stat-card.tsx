@@ -54,7 +54,7 @@ export function StatCard({
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs text-gray-400">{label}</p>
+        <p className="truncate text-sm font-bold text-gray-200">{label}</p>
         <p className="mt-1 truncate text-xl font-bold tracking-tight text-white">{value}</p>
         {trendLabel && (
           <p

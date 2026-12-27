@@ -124,3 +124,24 @@ export function useModuleMutation() {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.modules }),
   });
 }
+
+export function useModuleOrderMutation() {
+  const client = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (keys: string[]) => api('/api/modules/order', { method: 'PUT', body: { keys } }),
+    onMutate: async (order: string[]) => {
+      await client.cancelQueries({ queryKey: keys.modules });
+      const previous = client.getQueryData<ModuleDTO[]>(keys.modules);
+      client.setQueryData<ModuleDTO[]>(keys.modules, (modules) =>
+        modules ? [...modules].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : modules,
+      );
+      return { previous };
+    },
+    onError: (error: Error, _keys, context) => {
+      client.setQueryData(keys.modules, context?.previous);
+      toast.error(error.message);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: keys.modules }),
+  });
+}

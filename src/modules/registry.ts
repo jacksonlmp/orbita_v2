@@ -60,6 +60,7 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
       { key: 'manutencao', name: 'Manutenção', icon: 'wrench', href: '/carro/manutencao' },
       { key: 'gasolina', name: 'Gasolina', icon: 'fuel', href: '/carro/gasolina' },
       { key: 'financiamento', name: 'Financiamento', icon: 'landmark', href: '/carro/financiamento' },
+      { key: 'ipva', name: 'IPVA + Licenciamento', icon: 'file-text', href: '/carro/ipva' },
     ],
     implemented: true,
     defaultEnabled: false,

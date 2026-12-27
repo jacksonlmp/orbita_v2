@@ -32,30 +32,33 @@ model Recurring {
 }
 
 model Entry {
-  id                 String     @id @default(cuid())
-  type               String     @default("EXPENSE")
+  id                 String      @id @default(cuid())
+  type               String      @default("EXPENSE")
   description        String
   amountCents        Int
   dueDate            DateTime
   monthKey           String
-  paid               Boolean    @default(false)
+  paid               Boolean     @default(false)
   paidAt             DateTime?
   categoryId         String?
-  category           Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category           Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   recurringId        String?
-  recurring          Recurring? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  recurring          Recurring?  @relation(fields: [recurringId], references: [id], onDelete: SetNull)
   loanId             String?
-  loan               Loan?      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  loan               Loan?       @relation(fields: [loanId], references: [id], onDelete: Cascade)
   cardId             String?
-  card               Card?      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  card               Card?       @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  vehicleTaxId       String?
+  vehicleTax         VehicleTax? @relation(fields: [vehicleTaxId], references: [id], onDelete: Cascade)
   installmentGroupId String?
   installmentNumber  Int?
   installmentTotal   Int?
-  createdAt          DateTime   @default(now())
+  createdAt          DateTime    @default(now())
 
   @@unique([recurringId, monthKey])
   @@unique([cardId, monthKey])
   @@unique([loanId, monthKey])
+  @@unique([vehicleTaxId, installmentNumber])
   @@index([monthKey])
   @@index([installmentGroupId])
 }
@@ -159,6 +162,20 @@ model Vehicle {
   maintenances Maintenance[]
   fuelEntries  FuelEntry[]
   loans        Loan[]
+  taxes        VehicleTax[]
+}
+
+model VehicleTax {
+  id         String   @id @default(cuid())
+  vehicleId  String
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  kind       String
+  year       Int
+  totalCents Int
+  createdAt  DateTime @default(now())
+  entries    Entry[]
+
+  @@unique([vehicleId, kind, year])
 }
 
 model Maintenance {
@@ -188,10 +205,10 @@ model FuelEntry {
 }
 
 model Tag {
-  id        String   @id @default(cuid())
-  name      String   @unique
+  id        String      @id @default(cuid())
+  name      String      @unique
   color     String
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
   tasks     Task[]
   cards     BoardCard[]
 }

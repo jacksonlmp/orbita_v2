@@ -68,7 +68,7 @@ export default function DashboardPage() {
   const resultSeries = recentFlow?.map((point) => point.incomeCents - point.expenseCents);
 
   return (
-    <div className="space-y-4">
+    <div className="dashboard space-y-4">
       <Hero pendingCount={summary?.pendingCount ?? null} monthLabel={monthLong(month)} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

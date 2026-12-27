@@ -16,6 +16,9 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
   if (current.cardId && Object.keys(body).some((field) => field !== 'paid')) {
     throw badRequest('Fatura de cartão: altere as compras do cartão');
   }
+  if (current.vehicleTaxId && Object.keys(body).some((field) => field !== 'paid')) {
+    throw badRequest('Parcela de imposto do veículo: altere no módulo Carro');
+  }
   const updated = await updateEntry(id, body);
   if (!updated) throw notFound();
   const entry = await prisma.entry.findUniqueOrThrow({ where: { id }, include: { category: true } });
@@ -29,6 +32,7 @@ export const DELETE = handle(async (request: Request, { params }: Context) => {
   const entry = await prisma.entry.findUnique({ where: { id } });
   if (!entry) throw notFound();
   if (entry.loanId) throw badRequest('Parcela de empréstimo: exclua o empréstimo');
+  if (entry.vehicleTaxId) throw badRequest('Parcela de imposto do veículo: exclua no módulo Carro');
   if (entry.cardId) throw badRequest('Fatura de cartão: exclua as compras ou o cartão');
   if (entry.recurringId) throw badRequest('Lançamento recorrente: encerre a recorrência para remover');
   const deleted = await deleteEntry(id, scope);

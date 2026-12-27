@@ -10,6 +10,7 @@ import type {
   MaintenanceDTO,
   VehiclesDTO,
 } from '@/types/car';
+import type { VehicleTaxDTO } from '@/types/car-taxes';
 import { resolveMessage, type SuccessMessage } from './finance';
 
 export const useCarOverview = () =>
@@ -37,6 +38,9 @@ export const useFuelFlow = (from: string, to: string) =>
     placeholderData: (previous) => previous,
   });
 
+export const useVehicleTaxes = () =>
+  useQuery({ queryKey: ['car', 'taxes'], queryFn: () => api<VehicleTaxDTO[]>('/api/car/taxes') });
+
 export function useCarMutation<TVariables, TResult = unknown>(
   mutationFn: (variables: TVariables) => Promise<TResult>,
   successMessage: SuccessMessage<TVariables>,
@@ -46,8 +50,13 @@ export function useCarMutation<TVariables, TResult = unknown>(
   return useMutation({
     mutationFn,
     onSuccess: async (_result, variables) => {
-      await Promise.all(['car', 'loans', 'loan'].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(
+        ['car', 'loans', 'loan', 'entries', 'summary', 'flow', 'upcoming'].map((key) =>
+          client.invalidateQueries({ queryKey: [key] }),
+        ),
+      );
       toast.success(resolveMessage(successMessage, variables));
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 }

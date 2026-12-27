@@ -1,3 +1,4 @@
+import { sortByPosition } from '@/domain/modules/order';
 import { prisma } from '@/lib/db';
 import { handle, json } from '@/lib/http';
 import { MODULE_CATALOG, childKey } from '@/modules/registry';
@@ -22,5 +23,6 @@ export const GET = handle(async () => {
     implemented: definition.implemented,
     enabled: byKey.get(definition.key)?.enabled ?? definition.defaultEnabled,
   }));
-  return json(modules);
+  const positions = new Map(stored.map((module) => [module.key, module.position]));
+  return json(sortByPosition(modules, positions));
 });

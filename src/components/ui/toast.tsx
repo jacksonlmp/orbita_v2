@@ -31,8 +31,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const push = useCallback((tone: ToastTone, message: string) => {
     const id = nextId.current++;
-    setItems((current) => [...current, { id, tone, message }]);
-    setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), 4000);
+    setItems((current) => [...current.filter((item) => item.message !== message), { id, tone, message }]);
+    const duration = tone === 'error' ? 9000 : 4000;
+    setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), duration);
   }, []);
 
   const api = useMemo<ToastApi>(
@@ -61,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : (
               <XCircle size={20} className="shrink-0 text-red-400" />
             )}
-            {item.message}
+            <span className="min-w-0 whitespace-pre-line break-words">{item.message}</span>
           </div>
         ))}
       </div>

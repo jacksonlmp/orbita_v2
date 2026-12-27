@@ -16,6 +16,7 @@ import {
 import { createNote, getGraph, getNote, listNotes, updateNote } from '../notes';
 import { createMilestone, createProject, deleteProject, getProject, getReport } from '../projects';
 import { createVehicle, listVehicles } from '../vehicles';
+import { createVehicleTaxes, listVehicleTaxes, updateVehicleTax } from '../taxes';
 
 async function reset() {
   await prisma.project.deleteMany();
@@ -317,5 +318,39 @@ describe('projects', () => {
     await prisma.boardCard.updateMany({ data: { createdAt: old, doneAt: null } });
     const stale = await getReport(today, today);
     expect(stale.stalled.map((item) => item.id)).toEqual([projectId]);
+  });
+});
+
+describe('vehicle taxes', () => {
+  it('edits value and dates keeping paid installments, and refuses to drop a paid one', async () => {
+    await createVehicle({
+      name: 'Carro',
+      brand: 'Marca',
+      model: 'Modelo',
+      year: 2020,
+      plate: null,
+      currentKm: 0,
+    });
+    await createVehicleTaxes({
+      year: 2027,
+      charges: [{ kind: 'IPVA', totalCents: 900, dates: ['2027-02-05', '2027-03-05', '2027-04-05'] }],
+    });
+    const [created] = await listVehicleTaxes();
+    await updateEntry(created.installments[1].id, { paid: true });
+
+    await expect(
+      updateVehicleTax(created.id, { year: 2027, totalCents: 900, dates: ['2027-02-05'] }),
+    ).rejects.toThrow(/reduzir/);
+
+    await updateVehicleTax(created.id, {
+      year: 2027,
+      totalCents: 1000,
+      dates: ['2027-02-10', '2027-03-10'],
+    });
+    const [updated] = await listVehicleTaxes();
+    expect(updated.installments.map((e) => [e.amountCents, e.dueDate, e.paid])).toEqual([
+      [500, '2027-02-10', false],
+      [500, '2027-03-10', true],
+    ]);
   });
 });
