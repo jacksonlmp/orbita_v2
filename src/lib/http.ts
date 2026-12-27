@@ -1,15 +1,8 @@
-import { Prisma } from '@prisma/client';
 import { NextResponse } from 'next/server';
-import { ZodError, type ZodTypeAny, z } from 'zod';
+import { type ZodTypeAny, z } from 'zod';
+import { describeError, HttpError } from './errors';
 
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { HttpError };
 
 export const notFound = (message = 'Registro não encontrado') => new HttpError(404, message);
 
@@ -20,7 +13,7 @@ export async function parseBody<T extends ZodTypeAny>(request: Request, schema: 
   try {
     json = await request.json();
   } catch {
-    throw badRequest('Corpo da requisição inválido');
+    throw badRequest('Os dados enviados não puderam ser lidos');
   }
   return schema.parse(json);
 }
@@ -30,28 +23,9 @@ export function handle<Args extends unknown[]>(fn: (...args: Args) => Promise<Re
     try {
       return await fn(...args);
     } catch (error) {
-      if (error instanceof HttpError) {
-        return NextResponse.json({ error: error.message }, { status: error.status });
-      }
-      if (error instanceof ZodError) {
-        return NextResponse.json(
-          { error: error.issues[0]?.message ?? 'Dados inválidos', issues: error.issues },
-          { status: 422 },
-        );
-      }
-      if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2002') {
-          return NextResponse.json({ error: 'Já existe um registro com esses dados' }, { status: 409 });
-        }
-        if (error.code === 'P2003') {
-          return NextResponse.json({ error: 'Um registro relacionado não existe mais' }, { status: 422 });
-        }
-        if (error.code === 'P2025') {
-          return NextResponse.json({ error: 'Registro não encontrado' }, { status: 404 });
-        }
-      }
-      console.error(error);
-      return NextResponse.json({ error: 'Erro interno' }, { status: 500 });
+      const { status, body } = describeError(error, process.env.NODE_ENV !== 'production');
+      if (status >= 500) console.error(error);
+      return NextResponse.json(body, { status });
     }
   };
 }

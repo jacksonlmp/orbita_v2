@@ -20,6 +20,7 @@ export interface EntryDTO {
   cardId: string | null;
   loanId: string | null;
   loanKind: 'LOAN' | 'FINANCING' | null;
+  vehicleTaxId: string | null;
   installmentGroupId: string | null;
   installmentNumber: number | null;
   installmentTotal: number | null;

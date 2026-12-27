@@ -11,7 +11,9 @@ import { CardsOverview } from '@/components/dashboard/cards-overview';
 import { LoansOverview } from '@/components/dashboard/loans-overview';
 import { CarSummary } from '@/components/dashboard/car-overview';
 import { FuelSummary } from '@/components/dashboard/fuel-summary';
+import { ProjectsSummary } from '@/components/dashboard/projects-summary';
 import { TodoSummary } from '@/components/dashboard/todo-summary';
+import { useProjectsOverview } from '@/hooks/projects';
 import { useOccurrences, useToggleOccurrence } from '@/hooks/todos';
 import { MaintenanceSummary } from '@/components/dashboard/maintenance-summary';
 import { useCarOverview, useFuelMonth, useMaintenance } from '@/hooks/car';
@@ -53,6 +55,8 @@ export default function DashboardPage() {
         item.children.some((child) => child.key === 'manutencao' && child.enabled),
     ) ?? false;
   const todosEnabled = modules?.some((item) => item.key === 'todos' && item.enabled) ?? false;
+  const projectsEnabled = modules?.some((item) => item.key === 'projetos' && item.enabled) ?? false;
+  const { data: projectsOverview } = useProjectsOverview(projectsEnabled);
   const todayDay = todayISO();
   const { data: todos } = useOccurrences(todayDay, addDays(todayDay, 1), true);
   const toggleTodo = useToggleOccurrence();
@@ -64,7 +68,7 @@ export default function DashboardPage() {
   const resultSeries = recentFlow?.map((point) => point.incomeCents - point.expenseCents);
 
   return (
-    <div className="space-y-4">
+    <div className="dashboard space-y-4">
       <Hero pendingCount={summary?.pendingCount ?? null} monthLabel={monthLong(month)} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -137,6 +141,11 @@ export default function DashboardPage() {
         {maintenanceEnabled && (
           <div className="lg:col-span-2">
             <MaintenanceSummary items={maintenance} />
+          </div>
+        )}
+        {projectsEnabled && (
+          <div className="lg:col-span-2">
+            <ProjectsSummary data={projectsOverview} />
           </div>
         )}
         {todosEnabled && (

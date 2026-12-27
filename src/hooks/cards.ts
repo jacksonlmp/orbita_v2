@@ -40,5 +40,6 @@ export function useValeMutation<TVariables, TResult = unknown>(
       ]);
       toast.success(resolveMessage(successMessage, variables));
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 }

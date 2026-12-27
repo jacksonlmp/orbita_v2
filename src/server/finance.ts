@@ -47,6 +47,7 @@ export function toEntryDTO(entry: EntryWithCategory, today = todayISO()): EntryD
     cardId: entry.cardId,
     loanId: entry.loanId,
     loanKind: entry.loan ? (entry.loan.kind as 'LOAN' | 'FINANCING') : null,
+    vehicleTaxId: entry.vehicleTaxId,
     installmentGroupId: entry.installmentGroupId,
     installmentNumber: entry.installmentNumber,
     installmentTotal: entry.installmentTotal,
@@ -66,48 +67,48 @@ export const toRecurringDTO = (recurring: RecurringWithCategory): RecurringDTO =
   category: toCategoryDTO(recurring.category),
 });
 
-export async function ensureRecurringForMonth(monthKey: string): Promise<void> {
+export async function ensureRecurringForRange(from: string, to: string): Promise<void> {
   const candidates = await prisma.recurring.findMany({
     where: {
       active: true,
-      startMonth: { lte: monthKey },
-      OR: [{ endMonth: null }, { endMonth: { gte: monthKey } }],
+      startMonth: { lte: to },
+      OR: [{ endMonth: null }, { endMonth: { gte: from } }],
     },
   });
-  const recurrences = candidates.filter((recurrence) => isRecurrenceActiveIn(recurrence, monthKey));
-  if (recurrences.length === 0) return;
+  if (candidates.length === 0) return;
 
+  const months = monthRange(from, to);
   const existing = await prisma.entry.findMany({
-    where: { monthKey, recurringId: { in: recurrences.map((recurrence) => recurrence.id) } },
-    select: { recurringId: true },
+    where: { monthKey: { in: months }, recurringId: { in: candidates.map((recurrence) => recurrence.id) } },
+    select: { recurringId: true, monthKey: true },
   });
-  const present = new Set(existing.map((entry) => entry.recurringId));
+  const present = new Set(existing.map((entry) => `${entry.recurringId}:${entry.monthKey}`));
 
-  for (const recurrence of recurrences) {
-    if (present.has(recurrence.id)) continue;
-    try {
-      await prisma.entry.create({
-        data: {
-          type: recurrence.type,
-          description: recurrence.description,
-          amountCents: recurrence.amountCents,
-          dueDate: recurrenceDueDate(recurrence, monthKey),
-          monthKey,
-          categoryId: recurrence.categoryId,
-          recurringId: recurrence.id,
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+  for (const monthKey of months) {
+    for (const recurrence of candidates) {
+      if (present.has(`${recurrence.id}:${monthKey}`) || !isRecurrenceActiveIn(recurrence, monthKey))
+        continue;
+      try {
+        await prisma.entry.create({
+          data: {
+            type: recurrence.type,
+            description: recurrence.description,
+            amountCents: recurrence.amountCents,
+            dueDate: recurrenceDueDate(recurrence, monthKey),
+            monthKey,
+            categoryId: recurrence.categoryId,
+            recurringId: recurrence.id,
+          },
+        });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+      }
     }
   }
 }
 
-export async function ensureRecurringForRange(from: string, to: string): Promise<void> {
-  for (const monthKey of monthRange(from, to)) {
-    await ensureRecurringForMonth(monthKey);
-  }
-}
+export const ensureRecurringForMonth = (monthKey: string): Promise<void> =>
+  ensureRecurringForRange(monthKey, monthKey);
 
 export async function listEntries(monthKey: string): Promise<EntryDTO[]> {
   await ensureRecurringForMonth(monthKey);
@@ -151,11 +152,15 @@ async function paidBalance(openingCents: number, upToMonth?: string): Promise<nu
 
 export async function getSummary(monthKey: string): Promise<SummaryDTO> {
   await ensureRecurringForMonth(monthKey);
-  const entries = await prisma.entry.findMany({ where: { monthKey } });
+  const [entries, openingBalanceCents] = await Promise.all([
+    prisma.entry.findMany({ where: { monthKey } }),
+    getOpeningBalance(),
+  ]);
   const totals = monthTotals(entries, todayISO());
-  const openingBalanceCents = await getOpeningBalance();
-  const balanceCents = await paidBalance(openingBalanceCents);
-  const previousBalance = await paidBalance(openingBalanceCents, addMonths(currentMonthKey(), -1));
+  const [balanceCents, previousBalance] = await Promise.all([
+    paidBalance(openingBalanceCents),
+    paidBalance(openingBalanceCents, addMonths(currentMonthKey(), -1)),
+  ]);
   return {
     month: monthKey,
     ...totals,

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { badRequest, handle, json, notFound, parseBody } from '@/lib/http';
-import { findModule, findSubmodule } from '@/modules/registry';
+import { MODULE_CATALOG, findModule, findSubmodule } from '@/modules/registry';
 import { moduleUpdateSchema } from '@/lib/validators';
 
 type Context = { params: Promise<{ key: string }> };
@@ -12,7 +12,8 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
   if ('child' in definition && definition.child.fixed)
     throw badRequest('Este submódulo é fixo e não pode ser desativado');
   const body = await parseBody(request, moduleUpdateSchema);
-  const position = await prisma.module.count();
+  const index = MODULE_CATALOG.findIndex((module) => module.key === key);
+  const position = index >= 0 ? index : await prisma.module.count();
   const saved = await prisma.module.upsert({
     where: { key },
     update: { enabled: body.enabled },
