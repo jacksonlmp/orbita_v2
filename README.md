@@ -2,15 +2,23 @@
 
 Painel pessoal modular (Dashboard, Financeiro, Projetos, Carro, TO DOs e, em breve, Leitura).
 
-Stack: Next.js 15 · Tailwind 3 · Prisma + SQLite · TanStack Query · Recharts · Vitest.
+Stack: Next.js 15 · Tailwind 3 · Prisma + PostgreSQL · TanStack Query · Recharts · Vitest.
 
 ## Rodando
 
 ```bash
 npm install
+cp .env.example .env
+npm run db:up
 npx prisma migrate dev
 npm run db:seed
 npm run dev
+```
+
+Para trazer os dados de um banco SQLite antigo, em um banco Postgres vazio (Node 22):
+
+```bash
+npm run db:import -- prisma/orbita.db
 ```
 
 Abra http://localhost:3000.
@@ -21,6 +29,13 @@ Abra http://localhost:3000.
 - `npm run test` — testes de domínio (recorrência, parcelamento, resumo)
 - `npm run typecheck` / `npm run lint`
 - `npm run db:reset` — recria o banco e roda a seed
+
+Os testes precisam do Postgres local (`npm run db:up`); cada execução usa um schema temporário.
+
+## Deploy
+
+A Vercel publica a cada push. Defina `DATABASE_URL` (a URL `postgres://` do Prisma Postgres) nas
+variáveis de ambiente do projeto. O build de produção aplica as migrations (`vercel-build`).
 
 ## Módulos
 

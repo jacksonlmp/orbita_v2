@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orbita
+      POSTGRES_PASSWORD: orbita
+      POSTGRES_DB: orbita
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - orbita-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'orbita']
+      interval: 2s
+      retries: 20
+
+volumes:
+  orbita-db:

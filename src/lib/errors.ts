@@ -129,9 +129,9 @@ export function describeError(error: unknown, exposeDetails: boolean): Described
     return described(
       500,
       'DATABASE_UNAVAILABLE',
-      'Não foi possível abrir o banco de dados',
-      'O arquivo do banco não foi encontrado ou o DATABASE_URL está incorreto.',
-      'Confira o arquivo .env e reinicie o servidor.',
+      'Não foi possível conectar ao banco de dados',
+      'O banco está fora do ar ou o DATABASE_URL está ausente ou incorreto.',
+      'Confira o DATABASE_URL no .env local ou nas variáveis de ambiente da Vercel.',
     );
   }
   if (
