@@ -1,3 +1,5 @@
+import { isPublicPath } from './public-paths';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -28,6 +30,9 @@ export async function api<T>(url: string, init?: Omit<RequestInit, 'body'> & { b
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
+      window.location.assign('/entrar');
+    }
     if (data?.error) throw new ApiError(response.status, data.error, data.reason, data.action);
     throw new ApiError(
       response.status,

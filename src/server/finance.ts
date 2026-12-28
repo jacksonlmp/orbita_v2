@@ -23,6 +23,7 @@ import type {
   RecurringDTO,
   SummaryDTO,
 } from '@/types/finance';
+import { currentUserId } from './context';
 
 type EntryWithCategory = Entry & { category: Category | null; loan?: { kind: string } | null };
 type RecurringWithCategory = Recurring & { category: Category | null };
@@ -122,13 +123,15 @@ export async function listEntries(monthKey: string): Promise<EntryDTO[]> {
 }
 
 export async function getOpeningBalance(): Promise<number> {
-  const setting = await prisma.setting.findUnique({ where: { key: OPENING_BALANCE_KEY } });
+  const setting = await prisma.setting.findUnique({
+    where: { userId_key: { userId: currentUserId(), key: OPENING_BALANCE_KEY } },
+  });
   return setting ? Number(setting.value) || 0 : 0;
 }
 
 export async function setOpeningBalance(cents: number): Promise<void> {
   await prisma.setting.upsert({
-    where: { key: OPENING_BALANCE_KEY },
+    where: { userId_key: { userId: currentUserId(), key: OPENING_BALANCE_KEY } },
     update: { value: String(cents) },
     create: { key: OPENING_BALANCE_KEY, value: String(cents) },
   });

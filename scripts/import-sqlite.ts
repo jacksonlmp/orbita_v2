@@ -28,6 +28,8 @@ const ORDER = [
   'Milestone',
 ];
 
+const ACCOUNT_MODELS = ['User', 'Session', 'PasswordReset', 'AuditLog', 'RateLimit'];
+
 const APP_DEFAULTS = ['Module', 'Setting', 'Tag', 'ValeCategory'];
 
 type Row = Record<string, unknown>;
@@ -63,7 +65,9 @@ function convert(model: string, row: Row): Row {
 }
 
 async function main() {
-  const models = Prisma.dmmf.datamodel.models.map((model) => model.name);
+  const models = Prisma.dmmf.datamodel.models
+    .map((model) => model.name)
+    .filter((model) => !ACCOUNT_MODELS.includes(model));
   const missing = models.filter((model) => !ORDER.includes(model));
   if (missing.length) throw new Error(`Modelos sem ordem de importação: ${missing.join(', ')}`);
 
@@ -77,7 +81,8 @@ async function main() {
     async (transaction) => {
       const target = transaction as unknown as Record<string, Prisma.CategoryDelegate>;
       for (const model of APP_DEFAULTS) {
-        if (read(model).length) await target[model[0].toLowerCase() + model.slice(1)].deleteMany();
+        if (read(model).length)
+          await target[model[0].toLowerCase() + model.slice(1)].deleteMany({ where: { userId: null } });
       }
       for (const model of ORDER) {
         const rows = read(model).map((row) => convert(model, row));

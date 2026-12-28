@@ -1,5 +1,7 @@
+'use client';
+
 import { currentHour } from '@/lib/dates';
-import { profile } from '@/lib/profile';
+import { useUser } from '@/hooks/account';
 
 function greeting(hour: number) {
   if (hour < 12) return 'Bom dia';
@@ -8,6 +10,7 @@ function greeting(hour: number) {
 }
 
 export function Hero({ pendingCount, monthLabel }: { pendingCount: number | null; monthLabel: string }) {
+  const { data: user } = useUser();
   const message =
     pendingCount === null
       ? 'Carregando o resumo das suas finanças...'
@@ -42,7 +45,8 @@ export function Hero({ pendingCount, monthLabel }: { pendingCount: number | null
       </svg>
       <div className="relative max-w-xl">
         <p className="text-sm text-gray-300">
-          {greeting(currentHour())}, {profile.name}
+          {greeting(currentHour())}
+          {user && `, ${user.name.split(' ')[0]}`}
         </p>
         <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-white">
           Tudo no seu orbitar, em um só lugar.

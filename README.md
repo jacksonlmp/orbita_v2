@@ -23,6 +23,24 @@ npm run db:import -- prisma/orbita.db
 
 Abra http://localhost:3000.
 
+A seed cria a conta `demo@orbita.local` (senha `orbita-demo-123`), só em Postgres local.
+
+## Contas e segurança
+
+- Cadastro, login e recuperação de senha em `/cadastro`, `/entrar` e `/esqueci-senha`; dados e Audit Log em `/conta`.
+- Senhas guardadas como hash `scrypt` com salt; sessões em cookie `HttpOnly`, com apenas o hash no banco.
+- Cada registro pertence a um usuário. O filtro é aplicado em `src/server/ownership.ts`, e uma consulta
+  sem usuário autenticado falha. Toda rota autenticada usa `handle()`; as abertas usam `handlePublic()`.
+- Sem `RESEND_API_KEY` e `EMAIL_FROM`, o link de recuperação aparece no terminal em desenvolvimento
+  e não é enviado em produção. Em produção, defina também `APP_URL`.
+
+Dados criados antes das contas ficam sem dono e invisíveis. Depois de se cadastrar, rode uma vez, com o
+`DATABASE_URL` do banco que tem os dados:
+
+```bash
+npm run auth:claim -- seu@email.com
+```
+
 ## Scripts
 
 - `npm run dev` — servidor de desenvolvimento

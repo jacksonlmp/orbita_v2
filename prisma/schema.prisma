@@ -9,11 +9,15 @@ datasource db {
 
 model Category {
   id        String      @id @default(cuid())
-  name      String      @unique
+  name      String
   color     String      @default("#3B82F6")
   createdAt DateTime    @default(now())
   entries   Entry[]
   recurring Recurring[]
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }
 
 model Recurring {
@@ -29,6 +33,10 @@ model Recurring {
   active      Boolean   @default(true)
   createdAt   DateTime  @default(now())
   entries     Entry[]
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Entry {
@@ -54,6 +62,8 @@ model Entry {
   installmentNumber  Int?
   installmentTotal   Int?
   createdAt          DateTime    @default(now())
+  userId             String?
+  user               User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([recurringId, monthKey])
   @@unique([cardId, monthKey])
@@ -61,17 +71,28 @@ model Entry {
   @@unique([vehicleTaxId, installmentNumber])
   @@index([monthKey])
   @@index([installmentGroupId])
+  @@index([userId])
 }
 
 model Module {
-  key      String  @id
+  id       String  @id @default(cuid())
+  key      String
   enabled  Boolean @default(false)
   position Int     @default(0)
+  userId   String?
+  user     User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }
 
 model Setting {
-  key   String @id
-  value String
+  id     String  @id @default(cuid())
+  key    String
+  value  String
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
 }
 
 model Card {
@@ -86,6 +107,10 @@ model Card {
   createdAt  DateTime       @default(now())
   purchases  CardPurchase[]
   entries    Entry[]
+  userId     String?
+  user       User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model CardPurchase {
@@ -100,16 +125,23 @@ model CardPurchase {
   installmentNumber  Int?
   installmentTotal   Int?
   createdAt          DateTime @default(now())
+  userId             String?
+  user               User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([cardId, invoiceMonth])
   @@index([installmentGroupId])
+  @@index([userId])
 }
 
 model ValeCategory {
   id       String        @id @default(cuid())
-  name     String        @unique
+  name     String
   color    String        @default("#22C55E")
   expenses ValeExpense[]
+  userId   String?
+  user     User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }
 
 model ValeExpense {
@@ -121,8 +153,11 @@ model ValeExpense {
   date        DateTime
   monthKey    String
   createdAt   DateTime     @default(now())
+  userId      String?
+  user        User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([monthKey])
+  @@index([userId])
 }
 
 model ValeCredit {
@@ -131,8 +166,11 @@ model ValeCredit {
   date        DateTime
   monthKey    String
   createdAt   DateTime @default(now())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([monthKey])
+  @@index([userId])
 }
 
 model Loan {
@@ -148,6 +186,10 @@ model Loan {
   kind             String   @default("LOAN")
   vehicleId        String?
   vehicle          Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Vehicle {
@@ -163,6 +205,10 @@ model Vehicle {
   fuelEntries  FuelEntry[]
   loans        Loan[]
   taxes        VehicleTax[]
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model VehicleTax {
@@ -174,8 +220,11 @@ model VehicleTax {
   totalCents Int
   createdAt  DateTime @default(now())
   entries    Entry[]
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([vehicleId, kind, year])
+  @@index([userId])
 }
 
 model Maintenance {
@@ -188,6 +237,10 @@ model Maintenance {
   createdAt   DateTime @default(now())
   vehicleId   String?
   vehicle     Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model FuelEntry {
@@ -200,17 +253,24 @@ model FuelEntry {
   createdAt   DateTime @default(now())
   vehicleId   String?
   vehicle     Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([monthKey])
+  @@index([userId])
 }
 
 model Tag {
   id        String      @id @default(cuid())
-  name      String      @unique
+  name      String
   color     String
   createdAt DateTime    @default(now())
   tasks     Task[]
   cards     BoardCard[]
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }
 
 model Task {
@@ -224,6 +284,10 @@ model Task {
   createdAt   DateTime         @default(now())
   tags        Tag[]
   completions TaskCompletion[]
+  userId      String?
+  user        User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model TaskCompletion {
@@ -233,9 +297,12 @@ model TaskCompletion {
   occurrenceDay String
   completedDay  String
   completedAt   DateTime @default(now())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([taskId, occurrenceDay])
   @@index([completedDay])
+  @@index([userId])
 }
 
 model Project {
@@ -251,6 +318,10 @@ model Project {
   notes       Note[]
   boards      Board[]
   milestones  Milestone[]
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Note {
@@ -263,9 +334,12 @@ model Note {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
   cards     BoardCard[]
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, title])
   @@index([projectId])
+  @@index([userId])
 }
 
 model Board {
@@ -276,8 +350,11 @@ model Board {
   position  Int           @default(0)
   createdAt DateTime      @default(now())
   columns   BoardColumn[]
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+  @@index([userId])
 }
 
 model BoardColumn {
@@ -288,8 +365,11 @@ model BoardColumn {
   position Int         @default(0)
   isDone   Boolean     @default(false)
   cards    BoardCard[]
+  userId   String?
+  user     User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([boardId])
+  @@index([userId])
 }
 
 model BoardCard {
@@ -306,9 +386,12 @@ model BoardCard {
   doneAt      String?
   createdAt   DateTime    @default(now())
   tags        Tag[]
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([columnId])
   @@index([noteId])
+  @@index([userId])
 }
 
 model Milestone {
@@ -318,6 +401,91 @@ model Milestone {
   title     String
   date      String
   done      Boolean @default(false)
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([projectId])
+  @@index([userId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions       Session[]
+  passwordResets PasswordReset[]
+  auditLogs      AuditLog[]
+
+  categoryItems       Category[]
+  recurringItems      Recurring[]
+  entryItems          Entry[]
+  moduleItems         Module[]
+  settingItems        Setting[]
+  cardItems           Card[]
+  cardPurchaseItems   CardPurchase[]
+  valeCategoryItems   ValeCategory[]
+  valeExpenseItems    ValeExpense[]
+  valeCreditItems     ValeCredit[]
+  loanItems           Loan[]
+  vehicleItems        Vehicle[]
+  vehicleTaxItems     VehicleTax[]
+  maintenanceItems    Maintenance[]
+  fuelEntryItems      FuelEntry[]
+  tagItems            Tag[]
+  taskItems           Task[]
+  taskCompletionItems TaskCompletion[]
+  projectItems        Project[]
+  noteItems           Note[]
+  boardItems          Board[]
+  boardColumnItems    BoardColumn[]
+  boardCardItems      BoardCard[]
+  milestoneItems      Milestone[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  detail    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model RateLimit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }

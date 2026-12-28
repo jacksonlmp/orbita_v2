@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { badRequest, handle, json, parseBody } from '@/lib/http';
 import { MODULE_CATALOG, findModule } from '@/modules/registry';
 import { moduleOrderSchema } from '@/lib/validators';
+import { currentUserId } from '@/server/context';
 
 export const PUT = handle(async (request: Request) => {
   const { keys } = await parseBody(request, moduleOrderSchema);
@@ -10,7 +11,7 @@ export const PUT = handle(async (request: Request) => {
   await prisma.$transaction(
     keys.map((key, position) =>
       prisma.module.upsert({
-        where: { key },
+        where: { userId_key: { userId: currentUserId(), key } },
         update: { position },
         create: { key, position, enabled: findModule(key)?.defaultEnabled ?? false },
       }),

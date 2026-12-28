@@ -6,7 +6,8 @@ import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useModules } from '@/hooks/finance';
 import { ModuleIcon } from '@/components/ui/module-icon';
-import { initials, profile } from '@/lib/profile';
+import { useUser } from '@/hooks/account';
+import { initials } from '@/lib/profile';
 
 function NavIcon({ icon }: { icon: React.ReactNode }) {
   const { pending } = useLinkStatus();
@@ -44,6 +45,8 @@ function NavItem({
 export function Sidebar() {
   const pathname = usePathname();
   const { data: modules } = useModules();
+  const { data: user } = useUser();
+  const name = user?.name ?? '';
   const enabled = modules?.filter((module) => module.enabled) ?? [];
 
   return (
@@ -97,18 +100,24 @@ export function Sidebar() {
         />
       </div>
 
-      <div
-        title={profile.name}
-        className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-2.5"
+      <Link
+        href="/conta"
+        title="Minha conta"
+        className={clsx(
+          'mt-3 flex items-center gap-3 rounded-xl border p-2.5 transition',
+          pathname === '/conta'
+            ? 'border-accent/40 bg-accent/15 shadow-glow'
+            : 'border-white/10 bg-white/5 hover:bg-white/10',
+        )}
       >
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-violet text-sm font-semibold text-white">
-          {initials(profile.name)}
+          {initials(name)}
         </div>
         <div className="hidden min-w-0 leading-tight lg:block">
-          <p className="truncate text-sm font-medium text-gray-100">{profile.name}</p>
+          <p className="truncate text-sm font-medium text-gray-100">{name}</p>
           <p className="text-xs text-gray-500">Minha conta</p>
         </div>
-      </div>
+      </Link>
     </aside>
   );
 }
