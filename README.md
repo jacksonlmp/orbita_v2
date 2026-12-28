@@ -36,8 +36,8 @@ Os testes precisam do Postgres local (`npm run db:up`); cada execução usa um s
 
 A Vercel publica a cada push. Variáveis de ambiente (Prisma Postgres):
 
-- `DATABASE_URL`: conexão com pool, host `pooled.db.prisma.io`, com `?sslmode=require&pgbouncer=true`.
-- `DIRECT_URL`: conexão direta, host `db.prisma.io`, usada pelas migrations no build (`vercel-build`).
+- `DATABASE_URL`: a URL do console, com host `db.prisma.io`. O app troca para o pool
+  (`pooled.db.prisma.io`) em `src/lib/database-url.ts`; as migrations do build usam a conexão direta.
 
 ## Módulos
 
