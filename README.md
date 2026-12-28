@@ -52,7 +52,17 @@ Os testes precisam do Postgres local (`npm run db:up`); cada execução usa um s
 
 ## Deploy
 
-A Vercel publica a cada push. Variáveis de ambiente (Prisma Postgres):
+A produção é publicada pelo GitHub Actions (job `Deploy de produção` em `.github/workflows/ci.yml`), só
+depois de o CI passar na `main`. A integração da Vercel continua publicando os previews dos PRs, e o deploy
+automático dela para a `main` fica desligado em `vercel.json`.
+
+Secrets do repositório no GitHub (Settings → Secrets and variables → Actions):
+
+- `VERCEL_TOKEN`: token criado em vercel.com/account/tokens.
+- `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`: o ID do time (`orgId`) e o ID do projeto, que aparecem na pasta
+  `.vercel` depois de `npx vercel link` (`project.json`, ou `repo.json` em `projects[].id`).
+
+Variáveis de ambiente na Vercel (Prisma Postgres):
 
 - `DATABASE_URL`: a URL do console, com host `db.prisma.io`. O app troca para o pool
   (`pooled.db.prisma.io`) em `src/lib/database-url.ts`; as migrations do build usam a conexão direta.
