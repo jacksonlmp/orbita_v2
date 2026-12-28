@@ -1,6 +1,7 @@
 import { CalendarClock, FileText, KanbanSquare } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { Countdown } from '@/components/ui/countdown';
 import { GlassCard } from '@/components/ui/glass-card';
 import { formatDateBR } from '@/lib/dates';
 import { PROJECT_STATUS_LABEL, type ProjectDTO } from '@/types/projects';
@@ -39,6 +40,9 @@ export function ProjectCard({ project }: { project: ProjectDTO }) {
             <span className="text-red-400">{project.overdueCardCount} atrasado(s)</span>
           )}
         </div>
+        {project.dueDate && project.status !== 'DONE' && project.status !== 'ARCHIVED' && (
+          <Countdown date={project.dueDate} />
+        )}
         {(project.nextMilestone || project.dueDate) && (
           <p className="flex items-center gap-1.5 border-t border-white/10 pt-3 text-xs text-gray-400">
             <CalendarClock size={14} />

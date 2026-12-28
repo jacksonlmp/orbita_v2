@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -151,14 +152,7 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor (R$)">
-              <input
-                className="field"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-              />
+              <MoneyInput className="field" placeholder="0,00" value={amount} onChange={setAmount} required />
             </Field>
             <Field label="Dia do mês">
               <input
@@ -197,11 +191,13 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
             <Field label="Categoria">
               <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                 <option value="">Sem categoria</option>
-                {categories?.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
+                {categories
+                  ?.filter((category) => !category.system || category.id === editing?.category?.id)
+                  .map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
               </select>
             </Field>
           </div>

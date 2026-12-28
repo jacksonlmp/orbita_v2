@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BANNER_THEMES, WIDGET_IDS, type BannerTheme, type WidgetSize } from '@/domain/dashboard/layout';
 import { isISODate, isMonthKey, parseISODate } from './dates';
 
 const isoDate = z.string().refine(isISODate, 'Data inválida');
@@ -23,15 +24,22 @@ export const entryUpdateSchema = z.object({
   dueDate: isoDate.optional(),
   categoryId,
   paid: z.boolean().optional(),
+  paidAmountCents: amountCents.optional(),
 });
 
-export const installmentCreateSchema = z.object({
-  description,
-  totalCents: amountCents,
-  count: z.number().int().min(2, 'Mínimo de 2 parcelas').max(60, 'Máximo de 60 parcelas'),
-  firstDueDate: isoDate,
-  categoryId,
-});
+export const installmentCreateSchema = z
+  .object({
+    description,
+    totalCents: amountCents,
+    count: z.number().int().min(2, 'Mínimo de 2 parcelas').max(60, 'Máximo de 60 parcelas'),
+    firstDueDate: isoDate,
+    categoryId,
+    paidInstallments: z.number().int().min(0).default(0),
+  })
+  .refine((value) => value.paidInstallments <= value.count, {
+    message: 'As parcelas já pagas não podem passar do total de parcelas',
+    path: ['paidInstallments'],
+  });
 
 export const recurringCreateSchema = z.object({
   type: entryType,
@@ -124,6 +132,7 @@ export const loanUpdateSchema = z.object({
   principalCents: z.number().int().positive('Informe o valor total do empréstimo').max(100_000_000_00),
   interestRate: z.number().min(0, 'Juros inválidos').max(100, 'Juros inválidos').nullable(),
   installmentCents: z.number().int().positive('Informe o valor da parcela').max(100_000_000_00),
+  nextDueDate: isoDate.optional(),
 });
 
 const optionalInt = (label: string) =>
@@ -345,3 +354,61 @@ export const changePasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine(matching, mismatch);
+
+export const dashboardLayoutSchema = z.object({
+  banner: z.object({
+    title: z.string().trim().max(120),
+    showGreeting: z.boolean(),
+    showSummary: z.boolean(),
+    showArt: z.boolean(),
+    theme: z.enum(Object.keys(BANNER_THEMES) as [BannerTheme, ...BannerTheme[]]),
+    image: z
+      .string()
+      .max(1_500_000, 'A imagem é grande demais')
+      .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/, 'Imagem inválida')
+      .nullable(),
+  }),
+  widgets: z
+    .array(
+      z.object({
+        id: z.enum(WIDGET_IDS),
+        visible: z.boolean(),
+        size: z
+          .number()
+          .refine((value): value is WidgetSize => [3, 4, 6, 8, 12].includes(value), 'Tamanho inválido'),
+      }),
+    )
+    .max(WIDGET_IDS.length),
+});
+
+const optionalText = (max: number) => z.string().trim().max(max).nullable();
+
+const insuranceFields = z.object({
+  insurer: z.string().trim().min(1, 'Informe a seguradora').max(60),
+  policyNumber: optionalText(40),
+  assistancePhone: optionalText(30),
+  startDate: isoDate,
+  endDate: isoDate,
+  premiumCents: amountCents,
+  deductibleCents: z.number().int().min(0).max(100_000_000_00).nullable(),
+  coverage: optionalText(1000),
+});
+
+const validTerm = (value: { startDate: string; endDate: string }) => value.startDate <= value.endDate;
+const invalidTerm = { message: 'O fim da vigência não pode ser anterior ao início', path: ['endDate'] };
+
+export const insuranceSchema = insuranceFields
+  .extend({
+    installments: z.number().int().min(1, 'Informe as parcelas').max(24, 'Máximo de 24 parcelas'),
+    paidInstallments: z.number().int().min(0).default(0),
+    nextDueDate: isoDate,
+  })
+  .refine(validTerm, invalidTerm)
+  .refine((value) => value.paidInstallments <= value.installments, {
+    message: 'As parcelas já pagas não podem passar do total de parcelas',
+    path: ['paidInstallments'],
+  });
+
+export const insuranceUpdateSchema = insuranceFields
+  .extend({ nextDueDate: isoDate.optional() })
+  .refine(validTerm, invalidTerm);

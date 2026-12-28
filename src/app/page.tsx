@@ -1,5 +1,7 @@
 'use client';
 
+import clsx from 'clsx';
+import Link from 'next/link';
 import { CalendarClock, DollarSign, TrendingDown, Wallet } from 'lucide-react';
 import { ActivityChart } from '@/components/dashboard/activity-chart';
 import { Hero } from '@/components/dashboard/hero';
@@ -15,18 +17,30 @@ import { ProjectsSummary } from '@/components/dashboard/projects-summary';
 import { TodoSummary } from '@/components/dashboard/todo-summary';
 import { useProjectsOverview } from '@/hooks/projects';
 import { useOccurrences, useToggleOccurrence } from '@/hooks/todos';
+import { InsuranceSummary } from '@/components/dashboard/insurance-summary';
 import { MaintenanceSummary } from '@/components/dashboard/maintenance-summary';
-import { useCarOverview, useFuelMonth, useMaintenance } from '@/hooks/car';
+import { useCarOverview, useFuelMonth, useInsurances, useMaintenance } from '@/hooks/car';
 import { useLoans } from '@/hooks/loans';
 import { ValeCard } from '@/components/dashboard/vale-card';
 import { useCards, useVale } from '@/hooks/cards';
 import { GlassCard } from '@/components/ui/glass-card';
 import { useEntries, useFlow, useModules, useSummary, useUpcoming } from '@/hooks/finance';
+import { useDashboardLayout } from '@/hooks/dashboard';
+import type { WidgetId, WidgetSize } from '@/domain/dashboard/layout';
 import { addDays } from '@/domain/todos/schedule';
 import { addMonths, currentMonthKey, monthLong, todayISO } from '@/lib/dates';
 import { formatBRL } from '@/lib/money';
 
+const SPANS: Record<WidgetSize, string> = {
+  3: 'sm:col-span-6 xl:col-span-3',
+  4: 'lg:col-span-6 xl:col-span-4',
+  6: 'lg:col-span-6',
+  8: 'xl:col-span-8',
+  12: '',
+};
+
 export default function DashboardPage() {
+  const { data: layout } = useDashboardLayout();
   const month = currentMonthKey();
   const year = Number(month.slice(0, 4));
   const { data: summary } = useSummary(month);
@@ -54,6 +68,14 @@ export default function DashboardPage() {
         item.enabled &&
         item.children.some((child) => child.key === 'manutencao' && child.enabled),
     ) ?? false;
+  const insuranceEnabled =
+    modules?.some(
+      (item) =>
+        item.key === 'carro' &&
+        item.enabled &&
+        item.children.some((child) => child.key === 'seguro' && child.enabled),
+    ) ?? false;
+  const { data: insurances } = useInsurances();
   const todosEnabled = modules?.some((item) => item.key === 'todos' && item.enabled) ?? false;
   const projectsEnabled = modules?.some((item) => item.key === 'projetos' && item.enabled) ?? false;
   const { data: projectsOverview } = useProjectsOverview(projectsEnabled);
@@ -67,100 +89,99 @@ export default function DashboardPage() {
   const expenseSeries = recentFlow?.map((point) => point.expenseCents);
   const resultSeries = recentFlow?.map((point) => point.incomeCents - point.expenseCents);
 
+  if (!layout) return <GlassCard className="h-40 animate-pulse" />;
+
+  const widgets: Record<WidgetId, React.ReactNode> = {
+    banner: (
+      <Hero
+        pendingCount={summary?.pendingCount ?? null}
+        monthLabel={monthLong(month)}
+        banner={layout.banner}
+      />
+    ),
+    balance: (
+      <StatCard
+        label="Saldo consolidado"
+        value={summary ? formatBRL(summary.balanceCents) : '—'}
+        icon={<Wallet size={20} className="text-emerald-300" />}
+        tint="bg-emerald-500/15"
+        trend={summary?.balanceChangePct}
+        trendLabel={
+          summary?.balanceChangePct == null
+            ? undefined
+            : `${summary.balanceChangePct >= 0 ? '+' : ''}${summary.balanceChangePct.toFixed(1).replace('.', ',')}% vs mês anterior`
+        }
+        series={resultSeries}
+        color="#34D399"
+      />
+    ),
+    income: (
+      <StatCard
+        label="Receitas do mês"
+        value={summary ? formatBRL(summary.incomeCents) : '—'}
+        icon={<DollarSign size={20} className="text-blue-300" />}
+        tint="bg-blue-500/15"
+        series={incomeSeries}
+        color="#60A5FA"
+      />
+    ),
+    expense: (
+      <StatCard
+        label="Gastos do mês"
+        value={summary ? formatBRL(summary.expenseCents) : '—'}
+        icon={<TrendingDown size={20} className="text-violet-300" />}
+        tint="bg-violet-500/15"
+        series={expenseSeries}
+        color="#A78BFA"
+      />
+    ),
+    due: (
+      <StatCard
+        label="A vencer no mês"
+        value={summary ? formatBRL(summary.pendingExpenseCents) : '—'}
+        icon={<CalendarClock size={20} className="text-amber-300" />}
+        tint="bg-amber-500/15"
+        trendLabel={summary ? `${summary.pendingCount} pendente(s)` : undefined}
+      />
+    ),
+    activity: yearFlow ? (
+      <ActivityChart data={yearFlow} year={year} />
+    ) : (
+      <GlassCard className="h-[360px] animate-pulse" />
+    ),
+    upcoming: <UpcomingList entries={upcoming} />,
+    vale: <ValeCard vale={vale} />,
+    cards: <CardsOverview cards={cards} entries={entries} />,
+    loans: <LoansOverview loans={loans} />,
+    car: carEnabled && <CarSummary data={car} />,
+    fuel: fuelEnabled && <FuelSummary month={month} data={fuel} />,
+    maintenance: maintenanceEnabled && <MaintenanceSummary items={maintenance} />,
+    insurance: insuranceEnabled && <InsuranceSummary policies={insurances} />,
+    projects: projectsEnabled && <ProjectsSummary data={projectsOverview} />,
+    todos: todosEnabled && (
+      <TodoSummary items={todos} today={todayDay} onToggle={(item) => toggleTodo.mutate(item)} />
+    ),
+    recent: <RecentEntries entries={entries} />,
+    calendar: <MiniCalendar month={month} entries={entries} />,
+  };
+  const shown = layout.widgets.filter((widget) => widget.visible && widgets[widget.id]);
+
   return (
-    <div className="dashboard space-y-4">
-      <Hero pendingCount={summary?.pendingCount ?? null} monthLabel={monthLong(month)} />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Saldo consolidado"
-          value={summary ? formatBRL(summary.balanceCents) : '—'}
-          icon={<Wallet size={20} className="text-emerald-300" />}
-          tint="bg-emerald-500/15"
-          trend={summary?.balanceChangePct}
-          trendLabel={
-            summary?.balanceChangePct == null
-              ? undefined
-              : `${summary.balanceChangePct >= 0 ? '+' : ''}${summary.balanceChangePct.toFixed(1).replace('.', ',')}% vs mês anterior`
-          }
-          series={resultSeries}
-          color="#34D399"
-        />
-        <StatCard
-          label="Receitas do mês"
-          value={summary ? formatBRL(summary.incomeCents) : '—'}
-          icon={<DollarSign size={20} className="text-blue-300" />}
-          tint="bg-blue-500/15"
-          series={incomeSeries}
-          color="#60A5FA"
-        />
-        <StatCard
-          label="Gastos do mês"
-          value={summary ? formatBRL(summary.expenseCents) : '—'}
-          icon={<TrendingDown size={20} className="text-violet-300" />}
-          tint="bg-violet-500/15"
-          series={expenseSeries}
-          color="#A78BFA"
-        />
-        <StatCard
-          label="A vencer no mês"
-          value={summary ? formatBRL(summary.pendingExpenseCents) : '—'}
-          icon={<CalendarClock size={20} className="text-amber-300" />}
-          tint="bg-amber-500/15"
-          trendLabel={summary ? `${summary.pendingCount} pendente(s)` : undefined}
-        />
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          {yearFlow ? (
-            <ActivityChart data={yearFlow} year={year} />
-          ) : (
-            <GlassCard className="h-[360px] animate-pulse" />
-          )}
+    <div className="dashboard grid grid-cols-12 gap-4">
+      {shown.length === 0 && (
+        <p className="col-span-12 py-16 text-center text-gray-400">
+          Todos os cards estão ocultos. Ative os que quiser em{' '}
+          <Link href="/modulos" className="text-blue-300 underline">
+            Gerenciar Módulos
+          </Link>
+          .
+        </p>
+      )}
+      {shown.map((widget) => (
+        <div key={widget.id} className={clsx('col-span-12 min-w-0 [&>*]:h-full', SPANS[widget.size])}>
+          {widgets[widget.id]}
         </div>
-        <UpcomingList entries={upcoming} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ValeCard vale={vale} />
-        <CardsOverview cards={cards} entries={entries} />
-        <div className="lg:col-span-2">
-          <LoansOverview loans={loans} />
-        </div>
-        {carEnabled && (
-          <div className="lg:col-span-2">
-            <CarSummary data={car} />
-          </div>
-        )}
-        {fuelEnabled && (
-          <div className="lg:col-span-2">
-            <FuelSummary month={month} data={fuel} />
-          </div>
-        )}
-        {maintenanceEnabled && (
-          <div className="lg:col-span-2">
-            <MaintenanceSummary items={maintenance} />
-          </div>
-        )}
-        {projectsEnabled && (
-          <div className="lg:col-span-2">
-            <ProjectsSummary data={projectsOverview} />
-          </div>
-        )}
-        {todosEnabled && (
-          <div className="lg:col-span-2">
-            <TodoSummary items={todos} today={todayDay} onToggle={(item) => toggleTodo.mutate(item)} />
-          </div>
-        )}
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          <RecentEntries entries={entries} />
-        </div>
-        <MiniCalendar month={month} entries={entries} />
-      </div>
+      ))}
     </div>
   );
 }

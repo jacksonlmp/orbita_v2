@@ -1,10 +1,12 @@
 import type { Entry, Loan } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { toISODate, todayISO } from '@/lib/dates';
+import { addMonths, dateFor, monthKeyOf, parseISODate, toISODate, todayISO } from '@/lib/dates';
+import { badRequest } from '@/lib/errors';
 import { buildLoanSchedule } from '@/domain/finance/loans';
 import type { EntryDTO } from '@/types/finance';
 import type { LoanDetailDTO, LoanDTO, LoanKind } from '@/types/loans';
 import { toEntryDTO } from './finance';
+import { ensureSystemCategories } from './system-categories';
 import { getSelectedVehicleId, requireVehicleId } from './vehicles';
 
 type LoanEntry = Pick<Entry, 'paid' | 'amountCents' | 'dueDate'>;
@@ -46,6 +48,7 @@ export async function listLoans(kind: LoanKind = 'LOAN'): Promise<LoanDTO[]> {
 }
 
 export async function getLoanDetail(id: string): Promise<LoanDetailDTO | null> {
+  await ensureSystemCategories();
   const loan = await prisma.loan.findUnique({
     where: { id },
     include: {
@@ -101,14 +104,51 @@ export async function createLoan(input: {
   return loan.id;
 }
 
+function rescheduleMoves(entries: Entry[], nextDueDate: string) {
+  const pending = entries.filter((entry) => !entry.paid);
+  const [next] = pending;
+  if (!next || toISODate(next.dueDate) === nextDueDate) return [];
+  const target = parseISODate(nextDueDate);
+  const paidMonths = new Set(entries.filter((entry) => entry.paid).map((entry) => entry.monthKey));
+  return pending.map((entry) => {
+    const number = entry.installmentNumber ?? 1;
+    const monthKey = addMonths(monthKeyOf(target), number - (next.installmentNumber ?? 1));
+    if (paidMonths.has(monthKey)) {
+      throw badRequest('Essa data cai no mês de uma parcela já paga. Escolha um vencimento posterior.');
+    }
+    return { id: entry.id, number, monthKey, dueDate: dateFor(monthKey, target.getUTCDate()) };
+  });
+}
+
 export async function updateLoan(
   id: string,
-  input: { name: string; principalCents: number; interestRate: number | null; installmentCents: number },
+  input: {
+    name: string;
+    principalCents: number;
+    interestRate: number | null;
+    installmentCents: number;
+    nextDueDate?: string;
+  },
 ): Promise<boolean> {
-  const existing = await prisma.loan.findUnique({ where: { id } });
+  const { nextDueDate, ...data } = input;
+  const existing = await prisma.loan.findUnique({
+    where: { id },
+    include: { entries: { orderBy: { installmentNumber: 'asc' } } },
+  });
   if (!existing) return false;
+  const moves = nextDueDate ? rescheduleMoves(existing.entries, nextDueDate) : [];
+  const first = moves.find((move) => move.number === 1);
   await prisma.$transaction([
-    prisma.loan.update({ where: { id }, data: input }),
+    ...moves.map((move) =>
+      prisma.entry.update({ where: { id: move.id }, data: { monthKey: `moving-${move.id}` } }),
+    ),
+    ...moves.map((move) =>
+      prisma.entry.update({
+        where: { id: move.id },
+        data: { monthKey: move.monthKey, dueDate: move.dueDate },
+      }),
+    ),
+    prisma.loan.update({ where: { id }, data: { ...data, firstDueDate: first?.dueDate } }),
     prisma.entry.updateMany({
       where: { loanId: id },
       data: { description: input.name },

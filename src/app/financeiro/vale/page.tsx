@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { ChevronLeft, ChevronRight, HandCoins, Pencil, Plus, Tags, Trash2, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
@@ -306,13 +307,7 @@ export default function ValePage() {
       <Modal open={monthlyOpen} onClose={() => setMonthlyOpen(false)} title="Valor sugerido do vale">
         <form onSubmit={submitMonthly} className="space-y-4">
           <Field label="Valor sugerido por mês (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              value={monthlyValue}
-              onChange={(e) => setMonthlyValue(e.target.value)}
-              autoFocus
-            />
+            <MoneyInput className="field" value={monthlyValue} onChange={setMonthlyValue} autoFocus />
           </Field>
           <FormError message={error} />
           <div className="flex justify-end gap-2">

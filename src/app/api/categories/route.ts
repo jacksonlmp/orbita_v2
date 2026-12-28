@@ -3,10 +3,12 @@ import { prisma } from '@/lib/db';
 import { badRequest, handle, json, parseBody } from '@/lib/http';
 import { categorySchema } from '@/lib/validators';
 import { toCategoryDTO } from '@/server/finance';
+import { ensureSystemCategories } from '@/server/system-categories';
 
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async () => {
+  await ensureSystemCategories();
   const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
   return json(categories.map((category) => toCategoryDTO(category)));
 });

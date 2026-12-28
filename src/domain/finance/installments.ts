@@ -10,6 +10,7 @@ export interface InstallmentPlanInput {
   totalCents: number;
   count: number;
   firstDueDate: string;
+  paidInstallments?: number;
 }
 
 export interface InstallmentPlanItem {
@@ -23,9 +24,10 @@ export function buildInstallmentPlan({
   totalCents,
   count,
   firstDueDate,
+  paidInstallments = 0,
 }: InstallmentPlanInput): InstallmentPlanItem[] {
   const first = parseISODate(firstDueDate);
-  const firstMonth = monthKeyOf(first);
+  const firstMonth = addMonths(monthKeyOf(first), -paidInstallments);
   const day = first.getUTCDate();
   return splitInstallments(totalCents, count).map((amountCents, index) => {
     const monthKey = addMonths(firstMonth, index);

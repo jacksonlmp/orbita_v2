@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -87,14 +88,7 @@ export function PurchaseForm({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Valor total (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={total}
-              onChange={(e) => setTotal(e.target.value)}
-              required
-            />
+            <MoneyInput className="field" placeholder="0,00" value={total} onChange={setTotal} required />
           </Field>
           <Field label="Parcelas">
             <input

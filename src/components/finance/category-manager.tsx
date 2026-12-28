@@ -2,6 +2,7 @@
 
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
@@ -46,9 +47,13 @@ export function CategoryManager({ open, onClose }: { open: boolean; onClose: () 
           <li key={category.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5">
             <span className="h-3 w-3 rounded-full" style={{ backgroundColor: category.color }} />
             <span className="flex-1 text-sm text-gray-200">{category.name}</span>
-            <IconButton aria-label={`Excluir ${category.name}`} onClick={() => remove.mutate(category.id)}>
-              <Trash2 size={14} />
-            </IconButton>
+            {category.system ? (
+              <Badge>Fixa</Badge>
+            ) : (
+              <IconButton aria-label={`Excluir ${category.name}`} onClick={() => remove.mutate(category.id)}>
+                <Trash2 size={14} />
+              </IconButton>
+            )}
           </li>
         ))}
       </ul>

@@ -10,6 +10,7 @@ import type {
   MaintenanceDTO,
   VehiclesDTO,
 } from '@/types/car';
+import type { InsuranceDTO } from '@/types/car-insurance';
 import type { VehicleTaxDTO } from '@/types/car-taxes';
 import { resolveMessage, type SuccessMessage } from './finance';
 
@@ -40,6 +41,9 @@ export const useFuelFlow = (from: string, to: string) =>
 
 export const useVehicleTaxes = () =>
   useQuery({ queryKey: ['car', 'taxes'], queryFn: () => api<VehicleTaxDTO[]>('/api/car/taxes') });
+
+export const useInsurances = () =>
+  useQuery({ queryKey: ['car', 'insurance'], queryFn: () => api<InsuranceDTO[]>('/api/car/insurance') });
 
 export function useCarMutation<TVariables, TResult = unknown>(
   mutationFn: (variables: TVariables) => Promise<TResult>,

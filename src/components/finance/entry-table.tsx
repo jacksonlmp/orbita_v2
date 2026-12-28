@@ -8,12 +8,13 @@ import { IconButton } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/form';
 import { SortHeader, sortItems, useSort } from '@/components/ui/sortable';
 import { GlassCard } from '@/components/ui/glass-card';
-import { useCategories, useEntries, useFinanceMutation } from '@/hooks/finance';
-import { api } from '@/lib/api';
+import { useCategories, useEntries } from '@/hooks/finance';
 import { formatDayMonth, monthLong } from '@/lib/dates';
 import { formatBRL } from '@/lib/money';
 import type { EntryDTO } from '@/types/finance';
+import { AdvanceNote } from './advance-note';
 import { DeleteDialog } from './delete-dialog';
+import { useTogglePaid } from './pay-dialog';
 
 type StatusFilter = 'all' | 'pending' | 'paid' | 'income';
 type SortKey = 'dueDate' | 'description' | 'category' | 'amount' | 'status';
@@ -44,14 +45,12 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
   const [categoryId, setCategoryId] = useState('');
   const [deleting, setDeleting] = useState<EntryDTO | null>(null);
 
-  const togglePaid = useFinanceMutation(
-    (entry: EntryDTO) => api(`/api/entries/${entry.id}`, { method: 'PATCH', body: { paid: !entry.paid } }),
-    (entry) =>
-      entry.paid
-        ? 'Marcado como pendente'
-        : entry.type === 'INCOME'
-          ? 'Marcado como recebido'
-          : 'Marcado como pago',
+  const { toggle: togglePaid, dialog: payDialog } = useTogglePaid((entry) =>
+    entry.paid
+      ? 'Marcado como pendente'
+      : entry.type === 'INCOME'
+        ? 'Marcado como recebido'
+        : 'Marcado como pago',
   );
 
   const { sort, toggle } = useSort<SortKey>({ key: 'dueDate', dir: 'asc' });
@@ -142,7 +141,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       </span>
                     )}
                     {entry.cardId && <Badge tone="info">Cartão</Badge>}
-                    {entry.vehicleTaxId && <Badge tone="info">Veículo</Badge>}
+                    {(entry.vehicleTaxId || entry.insuranceId) && <Badge tone="info">Veículo</Badge>}
                     {entry.loanId && (
                       <Badge tone="info">
                         {entry.loanKind === 'FINANCING' ? 'Financiamento' : 'Empréstimo'}
@@ -154,6 +153,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       </Badge>
                     )}
                   </div>
+                  <AdvanceNote entry={entry} />
                 </td>
                 <td className="py-3">
                   {entry.category ? (
@@ -189,11 +189,11 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                             ? 'Marcar como recebido'
                             : 'Marcar como pago'
                       }
-                      onClick={() => togglePaid.mutate(entry)}
+                      onClick={() => togglePaid(entry)}
                     >
                       {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
                     </IconButton>
-                    {!entry.cardId && !entry.loanId && !entry.vehicleTaxId && (
+                    {!entry.cardId && !entry.loanId && !entry.vehicleTaxId && !entry.insuranceId && (
                       <>
                         <IconButton aria-label="Editar" onClick={() => onEdit(entry)}>
                           <Pencil size={15} />
@@ -212,6 +212,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
       </div>
 
       <DeleteDialog entry={deleting} onClose={() => setDeleting(null)} />
+      {payDialog}
     </GlassCard>
   );
 }

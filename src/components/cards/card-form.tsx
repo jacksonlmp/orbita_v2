@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -109,14 +110,7 @@ export function CardForm({
           </Field>
         </div>
         <Field label="Limite total (R$)">
-          <input
-            className="field"
-            inputMode="decimal"
-            placeholder="0,00"
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            required
-          />
+          <MoneyInput className="field" placeholder="0,00" value={limit} onChange={setLimit} required />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Dia do fechamento" hint="Compras após esse dia vão para a próxima fatura">

@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -75,14 +76,7 @@ export function MaintenanceForm({
         </Field>
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
           <Field label="Valor (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+            <MoneyInput className="field" placeholder="0,00" value={amount} onChange={setAmount} required />
           </Field>
           <Field label="Data">
             <input

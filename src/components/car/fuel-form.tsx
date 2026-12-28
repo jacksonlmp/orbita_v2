@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -71,12 +72,11 @@ export function FuelForm({
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Field label="Valor gasto (R$)">
-            <input
+            <MoneyInput
               className="field"
-              inputMode="decimal"
               placeholder="0,00"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               required
               autoFocus
             />

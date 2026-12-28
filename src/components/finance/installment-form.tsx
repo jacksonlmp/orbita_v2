@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -23,6 +24,7 @@ export function InstallmentForm({
   const [description, setDescription] = useState('');
   const [total, setTotal] = useState('');
   const [count, setCount] = useState('2');
+  const [paidCount, setPaidCount] = useState('0');
   const [firstDueDate, setFirstDueDate] = useState(todayISO());
   const [categoryId, setCategoryId] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function InstallmentForm({
     setDescription('');
     setTotal('');
     setCount('2');
+    setPaidCount('0');
     setCategoryId('');
     setFirstDueDate(month === currentMonthKey() ? todayISO() : `${month}-10`);
   }, [open, month]);
@@ -57,7 +60,14 @@ export function InstallmentForm({
     const totalCents = parseMoneyToCents(total);
     if (!totalCents || totalCents <= 0) return setError('Informe um valor válido');
     save.mutate(
-      { description, totalCents, count: Number(count), firstDueDate, categoryId: categoryId || null },
+      {
+        description,
+        totalCents,
+        count: Number(count),
+        paidInstallments: Number(paidCount || 0),
+        firstDueDate,
+        categoryId: categoryId || null,
+      },
       { onSuccess: onClose, onError: (err) => setError(err.message) },
     );
   };
@@ -76,14 +86,7 @@ export function InstallmentForm({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Valor total (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={total}
-              onChange={(e) => setTotal(e.target.value)}
-              required
-            />
+            <MoneyInput className="field" placeholder="0,00" value={total} onChange={setTotal} required />
           </Field>
           <Field label="Parcelas">
             <input
@@ -97,8 +100,18 @@ export function InstallmentForm({
             />
           </Field>
         </div>
+        <Field label="Parcelas já pagas" hint="Para cadastrar um parcelamento que já está em andamento.">
+          <input
+            type="number"
+            min={0}
+            max={Number(count) || 0}
+            className="field"
+            value={paidCount}
+            onChange={(e) => setPaidCount(e.target.value)}
+          />
+        </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="1º vencimento">
+          <Field label="Próximo vencimento">
             <input
               type="date"
               className="field"
@@ -110,11 +123,13 @@ export function InstallmentForm({
           <Field label="Categoria">
             <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">Sem categoria</option>
-              {categories?.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
+              {categories
+                ?.filter((category) => !category.system)
+                .map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
             </select>
           </Field>
         </div>

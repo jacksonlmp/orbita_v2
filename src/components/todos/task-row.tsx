@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { CalendarClock, Repeat } from 'lucide-react';
 import { describeRepeat } from '@/domain/todos/schedule';
+import { Countdown } from '@/components/ui/countdown';
 import type { OccurrenceDTO } from '@/types/todos';
 import { CheckCircle } from './check-circle';
 import { shortDate } from './day-label';
@@ -29,11 +30,14 @@ export function TaskMeta({
           <Repeat size={12} /> {describeRepeat(occurrence.repeatDays)}
         </span>
       )}
-      {occurrence.deadline && (
-        <span className="flex items-center gap-1 text-xs text-gray-400">
-          <CalendarClock size={12} /> Prazo {shortDate(occurrence.deadline)}
-        </span>
-      )}
+      {occurrence.deadline &&
+        (occurrence.completed ? (
+          <span className="flex items-center gap-1 text-xs text-gray-400">
+            <CalendarClock size={12} /> Prazo {shortDate(occurrence.deadline)}
+          </span>
+        ) : (
+          <Countdown date={occurrence.deadline} />
+        ))}
       {occurrence.tags.map((tag) => (
         <TagChip key={tag.id} tag={tag} />
       ))}

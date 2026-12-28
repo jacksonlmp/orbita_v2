@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -73,13 +74,7 @@ export function TaxEditForm({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Valor integral (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+            <MoneyInput className="field" value={amount} onChange={setAmount} required />
           </Field>
           {tax?.kind === 'IPVA' && (
             <Field label="Parcelas">

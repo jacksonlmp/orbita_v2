@@ -6,9 +6,16 @@ import { toCategoryDTO } from '@/server/finance';
 
 type Context = { params: Promise<{ id: string }> };
 
+async function assertEditable(id: string) {
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) throw notFound();
+  if (category.systemKey) throw badRequest('Essa categoria é fixa e não pode ser alterada ou excluída');
+}
+
 export const PATCH = handle(async (request: Request, { params }: Context) => {
   const { id } = await params;
   const body = await parseBody(request, categorySchema);
+  await assertEditable(id);
   try {
     const updated = await prisma.category.update({ where: { id }, data: body });
     return json(toCategoryDTO(updated));
@@ -23,8 +30,7 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
 
 export const DELETE = handle(async (_request: Request, { params }: Context) => {
   const { id } = await params;
-  const existing = await prisma.category.findUnique({ where: { id } });
-  if (!existing) throw notFound();
+  await assertEditable(id);
   await prisma.category.delete({ where: { id } });
   return json({ deleted: true });
 });

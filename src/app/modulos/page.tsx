@@ -5,6 +5,7 @@ import { Check, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
+import { DashboardEditor } from '@/components/modules/dashboard-editor';
 import { SidebarOrder } from '@/components/modules/sidebar-order';
 import { ModuleIcon } from '@/components/ui/module-icon';
 import { useToast } from '@/components/ui/toast';
@@ -147,6 +148,8 @@ export default function ModulosPage() {
           </GlassCard>
         ))}
       </div>
+
+      {modules && <DashboardEditor modules={modules} />}
     </div>
   );
 }
