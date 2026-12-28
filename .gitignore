@@ -9,3 +9,6 @@ prisma/*.db-journal
 .DS_Store
 coverage
 node_modules
+.vercel
+.env*
+!.env.example
