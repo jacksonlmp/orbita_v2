@@ -1,3 +1,4 @@
+import { currentHour } from '@/lib/dates';
 import { profile } from '@/lib/profile';
 
 function greeting(hour: number) {
@@ -41,7 +42,7 @@ export function Hero({ pendingCount, monthLabel }: { pendingCount: number | null
       </svg>
       <div className="relative max-w-xl">
         <p className="text-sm text-gray-300">
-          {greeting(new Date().getHours())}, {profile.name}
+          {greeting(currentHour())}, {profile.name}
         </p>
         <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-white">
           Tudo no seu orbitar, em um só lugar.

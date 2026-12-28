@@ -1,3 +1,4 @@
+import { todayISO } from '@/lib/dates';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '@/lib/db';
 import { rangeQuerySchema } from '@/lib/validators';
@@ -307,7 +308,7 @@ describe('projects', () => {
       tagIds: [],
     }))!;
     await moveCard(cardId, columns[2].id, 0);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayISO();
     const report = await getReport(today, today);
     expect(report.completedCards).toBe(1);
     expect(report.weeks).toEqual([{ weekStart: today, count: 1 }]);

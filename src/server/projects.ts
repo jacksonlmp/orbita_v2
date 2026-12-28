@@ -214,19 +214,19 @@ export async function getReport(from: string, to: string): Promise<ProjectReport
     });
     if (project.status === 'ACTIVE') overdueCards += dto.overdueCardCount;
 
-    let lastActivity = project.updatedAt.toISOString().slice(0, 10);
+    let lastActivity = todayISO(project.updatedAt);
     const touch = (value: string) => {
       if (value > lastActivity) lastActivity = value;
     };
 
     for (const note of project.notes) {
-      touch(note.updatedAt.toISOString().slice(0, 10));
-      if (inRange.has(note.createdAt.toISOString().slice(0, 10))) notesCreated += 1;
+      touch(todayISO(note.updatedAt));
+      if (inRange.has(todayISO(note.createdAt))) notesCreated += 1;
     }
     for (const board of project.boards) {
       for (const column of board.columns) {
         for (const card of column.cards) {
-          touch(card.createdAt.toISOString().slice(0, 10));
+          touch(todayISO(card.createdAt));
           if (card.doneAt) {
             touch(card.doneAt);
             if (inRange.has(card.doneAt)) {

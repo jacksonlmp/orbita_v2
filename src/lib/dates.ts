@@ -17,12 +17,31 @@ export function parseMonthKey(key: MonthKey) {
   return { year, month };
 }
 
-export function currentMonthKey(now = new Date()): MonthKey {
-  return formatKey(now.getFullYear(), now.getMonth() + 1);
-}
+const APP_TIME_ZONE = 'America/Sao_Paulo';
+
+const zonedDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: APP_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const zonedHour = new Intl.DateTimeFormat('en-GB', {
+  timeZone: APP_TIME_ZONE,
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
 
 export function todayISO(now = new Date()): string {
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return zonedDay.format(now);
+}
+
+export function currentMonthKey(now = new Date()): MonthKey {
+  return todayISO(now).slice(0, 7);
+}
+
+export function currentHour(now = new Date()): number {
+  return Number(zonedHour.format(now));
 }
 
 export function addMonths(key: MonthKey, amount: number): MonthKey {
