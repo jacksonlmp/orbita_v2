@@ -412,3 +412,17 @@ export const insuranceSchema = insuranceFields
 export const insuranceUpdateSchema = insuranceFields
   .extend({ nextDueDate: isoDate.optional() })
   .refine(validTerm, invalidTerm);
+
+export const reserveSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome da caixinha').max(60),
+  bank: z.string().trim().min(1, 'Informe o banco').max(40),
+  color: hexColor,
+  categoryId: z.string().min(1, 'Selecione uma categoria'),
+  initialCents: z.number().int().min(0, 'Valor inválido').max(100_000_000_00),
+});
+
+export const reserveMovementSchema = z.object({
+  kind: z.enum(['DEPOSIT', 'WITHDRAW']),
+  amountCents,
+  date: isoDate,
+});

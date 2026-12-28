@@ -24,6 +24,7 @@ export interface EntryDTO {
   loanKind: 'LOAN' | 'FINANCING' | null;
   vehicleTaxId: string | null;
   insuranceId: string | null;
+  reserveId: string | null;
   installmentGroupId: string | null;
   installmentNumber: number | null;
   installmentTotal: number | null;
@@ -73,4 +74,24 @@ export interface ModuleDTO {
   children: { key: string; name: string; icon: string; href: string; fixed: boolean; enabled: boolean }[];
   implemented: boolean;
   enabled: boolean;
+}
+
+export type MovementKind = 'DEPOSIT' | 'WITHDRAW';
+
+export interface ReserveMovementDTO {
+  id: string;
+  kind: MovementKind;
+  amountCents: number;
+  date: string;
+}
+
+export interface ReserveDTO {
+  id: string;
+  name: string;
+  bank: string;
+  color: string;
+  initialCents: number;
+  balanceCents: number;
+  category: CategoryDTO | null;
+  movements: ReserveMovementDTO[];
 }

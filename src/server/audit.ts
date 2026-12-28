@@ -49,6 +49,8 @@ const RULES: Rule[] = [
   [/^\/api\/projects\/notes/, 'Note', 'nota'],
   [/^\/api\/projects/, 'Project', 'projeto'],
   [/^\/api\/recurring/, 'Recurring', 'recorrência'],
+  [/^\/api\/reserves\/[^/]+\/movements/, 'Entry', 'movimentação de reserva'],
+  [/^\/api\/reserves/, 'Reserve', 'caixinha'],
   [/^\/api\/settings/, null, 'saldo'],
   [/^\/api\/todos\/complete/, null, 'conclusão de tarefa'],
   [/^\/api\/todos\/tags/, 'Tag', 'etiqueta'],

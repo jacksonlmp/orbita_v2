@@ -54,6 +54,7 @@ export function toEntryDTO(entry: EntryWithCategory, today = todayISO()): EntryD
     loanKind: entry.loan ? (entry.loan.kind as 'LOAN' | 'FINANCING') : null,
     vehicleTaxId: entry.vehicleTaxId,
     insuranceId: entry.insuranceId,
+    reserveId: entry.reserveId,
     installmentGroupId: entry.installmentGroupId,
     installmentNumber: entry.installmentNumber,
     installmentTotal: entry.installmentTotal,
