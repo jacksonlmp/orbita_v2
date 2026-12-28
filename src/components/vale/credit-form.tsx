@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -67,13 +68,7 @@ export function ValeCreditForm({
           />
         </Field>
         <Field label="Valor recebido (R$)" hint="Sugerido a partir do valor mensal do vale">
-          <input
-            className="field"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-          />
+          <MoneyInput className="field" value={amount} onChange={setAmount} required />
         </Field>
         <FormError message={error} />
         <div className="flex justify-end gap-2 pt-1">

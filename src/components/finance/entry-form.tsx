@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError, Segmented } from '@/components/ui/form';
@@ -101,14 +102,7 @@ export function EntryForm({ open, onClose, month, entry, defaultType = 'EXPENSE'
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Valor (R$)">
-            <input
-              className="field"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+            <MoneyInput className="field" placeholder="0,00" value={amount} onChange={setAmount} required />
           </Field>
           <Field label="Vencimento">
             <input
@@ -123,11 +117,13 @@ export function EntryForm({ open, onClose, month, entry, defaultType = 'EXPENSE'
         <Field label="Categoria">
           <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Sem categoria</option>
-            {categories?.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
+            {categories
+              ?.filter((category) => !category.system || category.id === entry?.category?.id)
+              .map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
           </select>
         </Field>
         <label className="flex items-center gap-2 text-sm text-gray-300">

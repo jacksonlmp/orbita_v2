@@ -116,7 +116,7 @@ export function VehicleSwitcher() {
       <ConfirmDelete
         open={deleting !== null}
         title="Excluir veículo"
-        message={`Excluir "${deleting?.name ?? ''}" remove também as manutenções, os abastecimentos e os financiamentos desse veículo (inclusive as parcelas no Fluxo Mensal). Esta ação não pode ser desfeita.`}
+        message={`Excluir "${deleting?.name ?? ''}" remove também as manutenções, os abastecimentos, o IPVA, os seguros e os financiamentos desse veículo (inclusive as parcelas no Fluxo Mensal). Esta ação não pode ser desfeita.`}
         pending={remove.isPending}
         onClose={() => setDeleting(null)}
         onConfirm={(onError) =>

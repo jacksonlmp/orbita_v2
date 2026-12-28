@@ -4,6 +4,7 @@ export interface CategoryDTO {
   id: string;
   name: string;
   color: string;
+  system: boolean;
 }
 
 export interface EntryDTO {
@@ -11,6 +12,7 @@ export interface EntryDTO {
   type: EntryType;
   description: string;
   amountCents: number;
+  originalAmountCents: number | null;
   dueDate: string;
   monthKey: string;
   paid: boolean;
@@ -21,6 +23,7 @@ export interface EntryDTO {
   loanId: string | null;
   loanKind: 'LOAN' | 'FINANCING' | null;
   vehicleTaxId: string | null;
+  insuranceId: string | null;
   installmentGroupId: string | null;
   installmentNumber: number | null;
   installmentTotal: number | null;

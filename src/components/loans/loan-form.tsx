@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -49,7 +50,7 @@ export function LoanForm({
     setInstallment(loan ? centsToInput(loan.installmentCents) : '');
     setCount(String(loan?.installments ?? 12));
     setPaidCount('0');
-    setFirstDueDate(loan?.firstDueDate ?? todayISO());
+    setFirstDueDate(loan ? (loan.nextDueDate ?? '') : todayISO());
     setRate(loan?.interestRate != null ? String(loan.interestRate).replace('.', ',') : '');
   }, [open, loan]);
 
@@ -85,6 +86,7 @@ export function LoanForm({
       interestRate: ratePct,
       installmentCents,
     };
+    if (loan?.nextDueDate) payload.nextDueDate = firstDueDate;
     if (!loan) {
       payload.kind = kind;
       payload.installments = parts;
@@ -115,22 +117,20 @@ export function LoanForm({
         </Field>
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Field label={kind === 'FINANCING' ? 'Valor financiado (R$)' : 'Valor total (R$)'}>
-            <input
+            <MoneyInput
               className="field"
-              inputMode="decimal"
               placeholder="0,00"
               value={principal}
-              onChange={(e) => setPrincipal(e.target.value)}
+              onChange={setPrincipal}
               required
             />
           </Field>
           <Field label="Valor da parcela (R$)">
-            <input
+            <MoneyInput
               className="field"
-              inputMode="decimal"
               placeholder="0,00"
               value={installment}
-              onChange={(e) => setInstallment(e.target.value)}
+              onChange={setInstallment}
               required
             />
           </Field>
@@ -174,6 +174,20 @@ export function LoanForm({
             </Field>
           </>
         )}
+        {loan?.nextDueDate && (
+          <Field
+            label="Vencimento do boleto (próxima parcela)"
+            hint="As parcelas em aberto passam a vencer nesse dia, a partir dessa data."
+          >
+            <input
+              type="date"
+              className="field"
+              value={firstDueDate}
+              onChange={(e) => setFirstDueDate(e.target.value)}
+              required
+            />
+          </Field>
+        )}
         <Field label="Juros ao mês (%) — opcional" hint="Apenas informativo, não altera as parcelas.">
           <input
             className="field"
@@ -185,8 +199,8 @@ export function LoanForm({
         </Field>
         {loan && (
           <p className="text-xs text-gray-500">
-            Alterações no valor da parcela valem só para as parcelas ainda não pagas. Quantidade de parcelas e
-            vencimento não podem ser alterados.
+            Alterações no valor e no vencimento valem só para as parcelas ainda não pagas. A quantidade de
+            parcelas não pode ser alterada.
           </p>
         )}
         <FormError message={error} />

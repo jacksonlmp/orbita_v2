@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -90,13 +91,7 @@ function OpeningBalanceModal({
           Quanto você tinha antes de começar a registrar os lançamentos no Orbita.
         </p>
         <Field label="Saldo inicial (R$)">
-          <input
-            className="field"
-            inputMode="decimal"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            autoFocus
-          />
+          <MoneyInput className="field" value={value} onChange={setValue} autoFocus />
         </Field>
         <FormError message={error} />
         <div className="flex justify-end gap-2">

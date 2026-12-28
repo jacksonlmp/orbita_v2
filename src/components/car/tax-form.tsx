@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/money-input';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
@@ -83,13 +84,7 @@ export function TaxForm({ open, onClose }: { open: boolean; onClose: () => void 
 
   const money = (label: string, value: string, onChange: (next: string) => void) => (
     <Field label={label}>
-      <input
-        className="field"
-        inputMode="decimal"
-        placeholder="0,00"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <MoneyInput className="field" placeholder="0,00" value={value} onChange={onChange} />
     </Field>
   );
 

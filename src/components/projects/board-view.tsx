@@ -9,6 +9,7 @@ import { Field, FormError } from '@/components/ui/form';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Modal } from '@/components/ui/modal';
 import { priorityColor } from '@/components/todos/priority';
+import { Countdown } from '@/components/ui/countdown';
 import { TagChip } from '@/components/todos/tag-chip';
 import { useBoard, useBoards, useMoveCard, useProjectMutation } from '@/hooks/projects';
 import { api } from '@/lib/api';
@@ -64,6 +65,7 @@ function CardTile({
               <CalendarDays size={12} /> {formatDayMonth(card.dueDate)}
             </span>
           )}
+          {card.dueDate && !isDone && <Countdown date={card.dueDate} />}
           {card.noteTitle && (
             <span className="inline-flex max-w-[140px] items-center gap-1 truncate text-xs text-blue-300">
               <FileText size={12} /> {card.noteTitle}

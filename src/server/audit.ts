@@ -25,6 +25,7 @@ type Rule = [pattern: RegExp, model: string | null, noun: string];
 
 const RULES: Rule[] = [
   [/^\/api\/car\/fuel/, 'FuelEntry', 'abastecimento'],
+  [/^\/api\/car\/insurance/, 'VehicleInsurance', 'seguro'],
   [/^\/api\/car\/maintenance/, 'Maintenance', 'manutenção'],
   [/^\/api\/car\/selected-vehicle/, null, 'veículo selecionado'],
   [/^\/api\/car\/taxes/, 'VehicleTax', 'IPVA / licenciamento'],
@@ -33,6 +34,7 @@ const RULES: Rule[] = [
   [/^\/api\/cards\/[^/]+\/purchases/, 'CardPurchase', 'compra no cartão'],
   [/^\/api\/cards/, 'Card', 'cartão'],
   [/^\/api\/categories/, 'Category', 'categoria'],
+  [/^\/api\/dashboard/, null, 'dashboard'],
   [/^\/api\/entries/, 'Entry', 'lançamento'],
   [/^\/api\/installments/, 'Entry', 'parcelamento'],
   [/^\/api\/loans/, 'Loan', 'empréstimo ou financiamento'],

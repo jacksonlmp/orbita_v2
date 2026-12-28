@@ -16,8 +16,10 @@ model Category {
   recurring Recurring[]
   userId    String?
   user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  systemKey String?
 
   @@unique([userId, name])
+  @@unique([userId, systemKey])
 }
 
 model Recurring {
@@ -44,6 +46,7 @@ model Entry {
   type               String      @default("EXPENSE")
   description        String
   amountCents        Int
+  originalAmountCents Int?
   dueDate            DateTime
   monthKey           String
   paid               Boolean     @default(false)
@@ -64,7 +67,10 @@ model Entry {
   createdAt          DateTime    @default(now())
   userId             String?
   user               User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  insuranceId        String?
+  insurance          VehicleInsurance? @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
 
+  @@unique([insuranceId, installmentNumber])
   @@unique([recurringId, monthKey])
   @@unique([cardId, monthKey])
   @@unique([loanId, monthKey])
@@ -205,6 +211,7 @@ model Vehicle {
   fuelEntries  FuelEntry[]
   loans        Loan[]
   taxes        VehicleTax[]
+  insurances   VehicleInsurance[]
   userId       String?
   user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -225,6 +232,27 @@ model VehicleTax {
 
   @@unique([vehicleId, kind, year])
   @@index([userId])
+}
+
+model VehicleInsurance {
+  id              String   @id @default(cuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  insurer         String
+  policyNumber    String?
+  assistancePhone String?
+  startDate       DateTime
+  endDate         DateTime
+  premiumCents    Int
+  deductibleCents Int?
+  coverage        String?
+  createdAt       DateTime @default(now())
+  entries         Entry[]
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([vehicleId])
 }
 
 model Maintenance {
@@ -433,6 +461,7 @@ model User {
   loanItems           Loan[]
   vehicleItems        Vehicle[]
   vehicleTaxItems     VehicleTax[]
+  insuranceItems      VehicleInsurance[]
   maintenanceItems    Maintenance[]
   fuelEntryItems      FuelEntry[]
   tagItems            Tag[]

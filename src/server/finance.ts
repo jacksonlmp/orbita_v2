@@ -24,6 +24,7 @@ import type {
   SummaryDTO,
 } from '@/types/finance';
 import { currentUserId } from './context';
+import { ensureSystemCategories } from './system-categories';
 
 type EntryWithCategory = Entry & { category: Category | null; loan?: { kind: string } | null };
 type RecurringWithCategory = Recurring & { category: Category | null };
@@ -31,7 +32,9 @@ type RecurringWithCategory = Recurring & { category: Category | null };
 const OPENING_BALANCE_KEY = 'openingBalanceCents';
 
 export const toCategoryDTO = (category: Category | null): CategoryDTO | null =>
-  category ? { id: category.id, name: category.name, color: category.color } : null;
+  category
+    ? { id: category.id, name: category.name, color: category.color, system: category.systemKey !== null }
+    : null;
 
 export function toEntryDTO(entry: EntryWithCategory, today = todayISO()): EntryDTO {
   return {
@@ -39,6 +42,7 @@ export function toEntryDTO(entry: EntryWithCategory, today = todayISO()): EntryD
     type: entry.type as EntryType,
     description: entry.description,
     amountCents: entry.amountCents,
+    originalAmountCents: entry.originalAmountCents,
     dueDate: toISODate(entry.dueDate),
     monthKey: entry.monthKey,
     paid: entry.paid,
@@ -49,6 +53,7 @@ export function toEntryDTO(entry: EntryWithCategory, today = todayISO()): EntryD
     loanId: entry.loanId,
     loanKind: entry.loan ? (entry.loan.kind as 'LOAN' | 'FINANCING') : null,
     vehicleTaxId: entry.vehicleTaxId,
+    insuranceId: entry.insuranceId,
     installmentGroupId: entry.installmentGroupId,
     installmentNumber: entry.installmentNumber,
     installmentTotal: entry.installmentTotal,
@@ -113,6 +118,7 @@ export const ensureRecurringForMonth = (monthKey: string): Promise<void> =>
 
 export async function listEntries(monthKey: string): Promise<EntryDTO[]> {
   await ensureRecurringForMonth(monthKey);
+  await ensureSystemCategories();
   const entries = await prisma.entry.findMany({
     where: { monthKey },
     include: { category: true, loan: { select: { kind: true } } },
@@ -203,6 +209,7 @@ export async function getFlow(from: string, to: string): Promise<FlowPointDTO[]>
 export async function getUpcoming(limit: number): Promise<EntryDTO[]> {
   const current = currentMonthKey();
   await ensureRecurringForRange(current, addMonths(current, 1));
+  await ensureSystemCategories();
   const entries = await prisma.entry.findMany({
     where: { type: 'EXPENSE', paid: false },
     include: { category: true, loan: { select: { kind: true } } },
@@ -219,7 +226,9 @@ export async function createInstallments(input: {
   count: number;
   firstDueDate: string;
   categoryId?: string | null;
+  paidInstallments?: number;
 }): Promise<number> {
+  const paidCount = input.paidInstallments ?? 0;
   const groupId = randomUUID();
   const plan = buildInstallmentPlan(input);
   await prisma.$transaction(
@@ -235,6 +244,8 @@ export async function createInstallments(input: {
           installmentGroupId: groupId,
           installmentNumber: item.number,
           installmentTotal: input.count,
+          paid: item.number <= paidCount,
+          paidAt: item.number <= paidCount ? item.dueDate : null,
         },
       }),
     ),
@@ -250,6 +261,7 @@ export async function updateEntry(
     dueDate?: string;
     categoryId?: string | null;
     paid?: boolean;
+    paidAmountCents?: number;
   },
 ): Promise<Entry | null> {
   const current = await prisma.entry.findUnique({ where: { id } });
@@ -266,9 +278,23 @@ export async function updateEntry(
     update.dueDate = parseISODate(data.dueDate);
     update.monthKey = monthKey;
   }
+  const amountEdited = data.amountCents !== undefined && data.amountCents !== current.amountCents;
+  if (amountEdited) update.originalAmountCents = null;
   if (data.paid !== undefined) {
     update.paid = data.paid;
-    update.paidAt = data.paid ? new Date() : null;
+    update.paidAt = data.paid ? (current.paidAt ?? new Date()) : null;
+  }
+  if (data.paid === false && current.originalAmountCents !== null && !amountEdited) {
+    update.amountCents = current.originalAmountCents;
+    update.originalAmountCents = null;
+  }
+  if (data.paidAmountCents !== undefined) {
+    if (!data.paid || current.installmentTotal === null) {
+      throw badRequest('O valor pago só pode ser informado ao quitar uma parcela');
+    }
+    const original = current.originalAmountCents ?? current.amountCents;
+    update.amountCents = data.paidAmountCents;
+    update.originalAmountCents = data.paidAmountCents === original ? null : original;
   }
   return prisma.entry.update({ where: { id }, data: update });
 }

@@ -18,6 +18,7 @@ import {
   Network,
   ListChecks,
   Puzzle,
+  ShieldCheck,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ const icons: Record<string, LucideIcon> = {
   car: Car,
   'list-checks': ListChecks,
   'book-open': BookOpen,
+  shield: ShieldCheck,
 };
 
 export function ModuleIcon({

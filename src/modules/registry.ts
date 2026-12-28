@@ -61,6 +61,7 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
       { key: 'gasolina', name: 'Gasolina', icon: 'fuel', href: '/carro/gasolina' },
       { key: 'financiamento', name: 'Financiamento', icon: 'landmark', href: '/carro/financiamento' },
       { key: 'ipva', name: 'IPVA + Licenciamento', icon: 'file-text', href: '/carro/ipva' },
+      { key: 'seguro', name: 'Seguro', icon: 'shield', href: '/carro/seguro' },
     ],
     implemented: true,
     defaultEnabled: false,
