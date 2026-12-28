@@ -54,20 +54,12 @@ function CardShell({
   );
 }
 
-function OpeningBalanceModal({
-  open,
-  onClose,
-  current,
-}: {
-  open: boolean;
-  onClose: () => void;
-  current: number;
-}) {
+function BalanceModal({ open, onClose, current }: { open: boolean; onClose: () => void; current: number }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const save = useFinanceMutation(
-    (openingBalanceCents: number) => api('/api/settings', { method: 'PUT', body: { openingBalanceCents } }),
-    'Saldo inicial atualizado',
+    (balanceCents: number) => api('/api/settings', { method: 'PUT', body: { balanceCents } }),
+    'Saldo atualizado',
   );
 
   useEffect(() => {
@@ -85,12 +77,13 @@ function OpeningBalanceModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Saldo inicial">
+    <Modal open={open} onClose={onClose} title="Ajustar saldo">
       <form onSubmit={submit} className="space-y-4">
         <p className="text-sm text-gray-400">
-          Quanto você tinha antes de começar a registrar os lançamentos no Orbita.
+          Informe quanto você tem hoje. A partir desse valor, o que for pago é descontado e o que for recebido
+          é somado.
         </p>
-        <Field label="Saldo inicial (R$)">
+        <Field label="Saldo atual (R$)">
           <MoneyInput className="field" value={value} onChange={setValue} autoFocus />
         </Field>
         <FormError message={error} />
@@ -131,11 +124,7 @@ export function SummaryCards({ month }: { month: string }) {
         icon={<Wallet size={18} className="text-emerald-300" />}
         tint="bg-emerald-500/15"
         action={
-          <IconButton
-            aria-label="Editar saldo inicial"
-            title="Editar saldo inicial"
-            onClick={() => setEditing(true)}
-          >
+          <IconButton aria-label="Ajustar saldo" title="Ajustar saldo" onClick={() => setEditing(true)}>
             <Pencil size={14} />
           </IconButton>
         }
@@ -184,11 +173,7 @@ export function SummaryCards({ month }: { month: string }) {
           </p>
         }
       />
-      <OpeningBalanceModal
-        open={editing}
-        onClose={() => setEditing(false)}
-        current={data.openingBalanceCents}
-      />
+      <BalanceModal open={editing} onClose={() => setEditing(false)} current={data.balanceCents} />
     </div>
   );
 }

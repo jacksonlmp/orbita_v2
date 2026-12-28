@@ -10,7 +10,7 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'val
 
 const significant = (text: string) => text.replace(/[^\d,-]/g, '').length;
 
-export function MoneyInput({ value, onChange, onBlur, ...props }: Props) {
+export function MoneyInput({ value, onChange, onFocus, onBlur, ...props }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
 
@@ -18,7 +18,8 @@ export function MoneyInput({ value, onChange, onBlur, ...props }: Props) {
     const input = ref.current;
     const keep = caret.current;
     caret.current = null;
-    if (!input || keep === null || document.activeElement !== input) return;
+    if (!input || document.activeElement !== input) return;
+    if (keep === null) return input.select();
     let position = 0;
     while (position < value.length && significant(value.slice(0, position)) < keep) position += 1;
     input.setSelectionRange(position, position);
@@ -44,7 +45,12 @@ export function MoneyInput({ value, onChange, onBlur, ...props }: Props) {
       inputMode="decimal"
       value={value}
       onChange={change}
+      onFocus={(event) => {
+        event.target.select();
+        onFocus?.(event);
+      }}
       onBlur={(event) => {
+        caret.current = null;
         onChange(completeMoneyInput(value));
         onBlur?.(event);
       }}
