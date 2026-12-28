@@ -65,7 +65,7 @@ export const categorySchema = z.object({
 });
 
 export const settingsSchema = z.object({
-  openingBalanceCents: z.number().int().min(-100_000_000_00).max(100_000_000_00),
+  balanceCents: z.number().int().min(-100_000_000_00).max(100_000_000_00),
 });
 
 export const moduleUpdateSchema = z.object({ enabled: z.boolean() });

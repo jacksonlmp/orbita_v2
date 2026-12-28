@@ -135,6 +135,10 @@ export async function getOpeningBalance(): Promise<number> {
   return setting ? Number(setting.value) || 0 : 0;
 }
 
+export async function setBalance(balanceCents: number): Promise<void> {
+  await setOpeningBalance(balanceCents - (await paidBalance(0)));
+}
+
 export async function setOpeningBalance(cents: number): Promise<void> {
   await prisma.setting.upsert({
     where: { userId_key: { userId: currentUserId(), key: OPENING_BALANCE_KEY } },
