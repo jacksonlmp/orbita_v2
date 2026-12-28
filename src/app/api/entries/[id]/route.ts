@@ -10,6 +10,7 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
   const body = await parseBody(request, entryUpdateSchema);
   const current = await prisma.entry.findUnique({ where: { id } });
   if (!current) throw notFound();
+  if (current.reserveId) throw badRequest('Movimentação de reserva: altere no módulo Reservas');
   const editsDetails = Object.keys(body).some((field) => field !== 'paid' && field !== 'paidAmountCents');
   if (current.loanId && editsDetails) {
     throw badRequest('Parcela de empréstimo: altere o empréstimo');
@@ -35,6 +36,7 @@ export const DELETE = handle(async (request: Request, { params }: Context) => {
   if (scope !== 'one' && scope !== 'following' && scope !== 'all') throw badRequest('Escopo inválido');
   const entry = await prisma.entry.findUnique({ where: { id } });
   if (!entry) throw notFound();
+  if (entry.reserveId) throw badRequest('Movimentação de reserva: altere no módulo Reservas');
   if (entry.loanId) throw badRequest('Parcela de empréstimo: exclua o empréstimo');
   if (entry.vehicleTaxId) throw badRequest('Parcela de imposto do veículo: exclua no módulo Carro');
   if (entry.insuranceId) throw badRequest('Parcela de seguro: exclua no módulo Carro');

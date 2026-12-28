@@ -17,6 +17,7 @@ import {
   Kanban,
   Network,
   ListChecks,
+  PiggyBank,
   Puzzle,
   ShieldCheck,
   Wallet,
@@ -44,6 +45,7 @@ const icons: Record<string, LucideIcon> = {
   'list-checks': ListChecks,
   'book-open': BookOpen,
   shield: ShieldCheck,
+  'piggy-bank': PiggyBank,
 };
 
 export function ModuleIcon({

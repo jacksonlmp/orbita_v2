@@ -73,6 +73,7 @@ export function useInvalidateFinance() {
         'loans',
         'loan',
         'car',
+        'reserves',
       ].map((key) => client.invalidateQueries({ queryKey: [key] })),
     );
 }

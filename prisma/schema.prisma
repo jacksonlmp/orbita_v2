@@ -14,6 +14,7 @@ model Category {
   createdAt DateTime    @default(now())
   entries   Entry[]
   recurring Recurring[]
+  reserves  Reserve[]
   userId    String?
   user      User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
   systemKey String?
@@ -70,6 +71,9 @@ model Entry {
   insuranceId        String?
   insurance          VehicleInsurance? @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
 
+  reserveId          String?
+  reserve            Reserve? @relation(fields: [reserveId], references: [id], onDelete: Cascade)
+
   @@unique([insuranceId, installmentNumber])
   @@unique([recurringId, monthKey])
   @@unique([cardId, monthKey])
@@ -77,6 +81,23 @@ model Entry {
   @@unique([vehicleTaxId, installmentNumber])
   @@index([monthKey])
   @@index([installmentGroupId])
+  @@index([userId])
+  @@index([reserveId])
+}
+
+model Reserve {
+  id           String    @id @default(cuid())
+  name         String
+  bank         String
+  color        String    @default("#22C55E")
+  initialCents Int       @default(0)
+  categoryId   String?
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  entries      Entry[]
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
@@ -451,6 +472,7 @@ model User {
   categoryItems       Category[]
   recurringItems      Recurring[]
   entryItems          Entry[]
+  reserveItems        Reserve[]
   moduleItems         Module[]
   settingItems        Setting[]
   cardItems           Card[]

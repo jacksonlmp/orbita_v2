@@ -31,6 +31,7 @@ const sortValue = (entry: EntryDTO, key: SortKey): string | number => {
 };
 
 function statusBadge(entry: EntryDTO) {
+  if (entry.reserveId) return <Badge tone="ok">{entry.type === 'INCOME' ? 'Resgatado' : 'Guardado'}</Badge>;
   if (entry.type === 'INCOME')
     return <Badge tone={entry.paid ? 'ok' : 'info'}>{entry.paid ? 'Recebido' : 'A receber'}</Badge>;
   if (entry.paid) return <Badge tone="ok">Pago</Badge>;
@@ -141,6 +142,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       </span>
                     )}
                     {entry.cardId && <Badge tone="info">Cartão</Badge>}
+                    {entry.reserveId && <Badge tone="info">Reserva</Badge>}
                     {(entry.vehicleTaxId || entry.insuranceId) && <Badge tone="info">Veículo</Badge>}
                     {entry.loanId && (
                       <Badge tone="info">
@@ -180,29 +182,35 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                 <td className="py-3 pl-4">{statusBadge(entry)}</td>
                 <td className="py-3">
                   <div className="flex justify-end gap-0.5">
-                    <IconButton
-                      aria-label={entry.paid ? 'Marcar como pendente' : 'Marcar como pago'}
-                      title={
-                        entry.paid
-                          ? 'Marcar como pendente'
-                          : entry.type === 'INCOME'
-                            ? 'Marcar como recebido'
-                            : 'Marcar como pago'
-                      }
-                      onClick={() => togglePaid(entry)}
-                    >
-                      {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
-                    </IconButton>
-                    {!entry.cardId && !entry.loanId && !entry.vehicleTaxId && !entry.insuranceId && (
-                      <>
-                        <IconButton aria-label="Editar" onClick={() => onEdit(entry)}>
-                          <Pencil size={15} />
-                        </IconButton>
-                        <IconButton aria-label="Excluir" onClick={() => setDeleting(entry)}>
-                          <Trash2 size={15} />
-                        </IconButton>
-                      </>
+                    {!entry.reserveId && (
+                      <IconButton
+                        aria-label={entry.paid ? 'Marcar como pendente' : 'Marcar como pago'}
+                        title={
+                          entry.paid
+                            ? 'Marcar como pendente'
+                            : entry.type === 'INCOME'
+                              ? 'Marcar como recebido'
+                              : 'Marcar como pago'
+                        }
+                        onClick={() => togglePaid(entry)}
+                      >
+                        {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                      </IconButton>
                     )}
+                    {!entry.reserveId &&
+                      !entry.cardId &&
+                      !entry.loanId &&
+                      !entry.vehicleTaxId &&
+                      !entry.insuranceId && (
+                        <>
+                          <IconButton aria-label="Editar" onClick={() => onEdit(entry)}>
+                            <Pencil size={15} />
+                          </IconButton>
+                          <IconButton aria-label="Excluir" onClick={() => setDeleting(entry)}>
+                            <Trash2 size={15} />
+                          </IconButton>
+                        </>
+                      )}
                   </div>
                 </td>
               </tr>

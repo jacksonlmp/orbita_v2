@@ -29,6 +29,7 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
       { key: 'cartoes', name: 'Cartões', icon: 'credit-card', href: '/financeiro/cartoes' },
       { key: 'vale', name: 'Vale', icon: 'ticket', href: '/financeiro/vale' },
       { key: 'emprestimo', name: 'Empréstimo', icon: 'landmark', href: '/financeiro/emprestimo' },
+      { key: 'reservas', name: 'Reservas', icon: 'piggy-bank', href: '/financeiro/reservas' },
     ],
     implemented: true,
     defaultEnabled: true,
