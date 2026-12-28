@@ -34,8 +34,10 @@ Os testes precisam do Postgres local (`npm run db:up`); cada execução usa um s
 
 ## Deploy
 
-A Vercel publica a cada push. Defina `DATABASE_URL` (a URL `postgres://` do Prisma Postgres) nas
-variáveis de ambiente do projeto. O build de produção aplica as migrations (`vercel-build`).
+A Vercel publica a cada push. Variáveis de ambiente (Prisma Postgres):
+
+- `DATABASE_URL`: conexão com pool, host `pooled.db.prisma.io`, com `?sslmode=require&pgbouncer=true`.
+- `DIRECT_URL`: conexão direta, host `db.prisma.io`, usada pelas migrations no build (`vercel-build`).
 
 ## Módulos
 

@@ -28,6 +28,8 @@ const ORDER = [
   'Milestone',
 ];
 
+const APP_DEFAULTS = ['Module', 'Setting', 'Tag', 'ValeCategory'];
+
 type Row = Record<string, unknown>;
 
 const prisma = new PrismaClient();
@@ -65,7 +67,7 @@ async function main() {
   const missing = models.filter((model) => !ORDER.includes(model));
   if (missing.length) throw new Error(`Modelos sem ordem de importação: ${missing.join(', ')}`);
 
-  for (const model of ORDER) {
+  for (const model of ORDER.filter((item) => !APP_DEFAULTS.includes(item))) {
     if ((await delegate(model).count()) > 0) {
       throw new Error(`O banco de destino já tem dados em ${model}. A importação exige um banco vazio.`);
     }
@@ -74,6 +76,9 @@ async function main() {
   await prisma.$transaction(
     async (transaction) => {
       const target = transaction as unknown as Record<string, Prisma.CategoryDelegate>;
+      for (const model of APP_DEFAULTS) {
+        if (read(model).length) await target[model[0].toLowerCase() + model.slice(1)].deleteMany();
+      }
       for (const model of ORDER) {
         const rows = read(model).map((row) => convert(model, row));
         if (!rows.length) continue;
