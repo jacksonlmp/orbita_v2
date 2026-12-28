@@ -308,3 +308,40 @@ export const vehicleTaxUpdateSchema = z.object({
   totalCents: amountCents,
   dates: z.array(isoDate).min(1, 'Informe a data').max(12),
 });
+
+const personName = z.string().trim().min(2, 'Informe seu nome').max(80);
+const email = z.string().trim().toLowerCase().email('E-mail inválido').max(200);
+const newPassword = z
+  .string()
+  .min(8, 'Use pelo menos 8 caracteres')
+  .max(128, 'Use no máximo 128 caracteres')
+  .refine((value) => /\p{L}/u.test(value) && /\d/.test(value), 'Use letras e números');
+
+const matching = (value: { password: string; confirmPassword: string }) =>
+  value.password === value.confirmPassword;
+const mismatch = { message: 'As senhas não conferem', path: ['confirmPassword'] };
+
+export const registerSchema = z
+  .object({ name: personName, email, password: newPassword, confirmPassword: z.string() })
+  .refine(matching, mismatch);
+
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Informe a senha').max(128),
+});
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({ token: z.string().min(1).max(200), password: newPassword, confirmPassword: z.string() })
+  .refine(matching, mismatch);
+
+export const profileSchema = z.object({ name: personName });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Informe a senha atual').max(128),
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine(matching, mismatch);

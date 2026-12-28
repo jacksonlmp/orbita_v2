@@ -10,6 +10,7 @@ import {
   weekdayOf,
 } from '@/domain/todos/schedule';
 import type { OccurrenceDTO, ReportDTO, TagDTO, TaskInput } from '@/types/todos';
+import { currentUserId } from './context';
 
 const SEEDED_KEY = 'todoTagsSeeded';
 
@@ -24,7 +25,9 @@ const DEFAULT_TAGS = [
 export const toTagDTO = (tag: Tag): TagDTO => ({ id: tag.id, name: tag.name, color: tag.color });
 
 export async function listTags(): Promise<TagDTO[]> {
-  const seeded = await prisma.setting.findUnique({ where: { key: SEEDED_KEY } });
+  const seeded = await prisma.setting.findUnique({
+    where: { userId_key: { userId: currentUserId(), key: SEEDED_KEY } },
+  });
   if (!seeded) {
     if ((await prisma.tag.count()) === 0) await prisma.tag.createMany({ data: DEFAULT_TAGS });
     await prisma.setting.create({ data: { key: SEEDED_KEY, value: '1' } });
@@ -35,7 +38,8 @@ export async function listTags(): Promise<TagDTO[]> {
 
 export async function createTag(input: { name: string; color: string }): Promise<TagDTO | 'duplicate'> {
   const name = input.name.toUpperCase();
-  if (await prisma.tag.findUnique({ where: { name } })) return 'duplicate';
+  if (await prisma.tag.findUnique({ where: { userId_name: { userId: currentUserId(), name } } }))
+    return 'duplicate';
   return toTagDTO(await prisma.tag.create({ data: { name, color: input.color } }));
 }
 

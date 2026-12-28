@@ -1,9 +1,11 @@
-import { PrismaClient } from '@prisma/client';
 import { addMonths, currentMonthKey, dateFor } from '../src/lib/dates';
 import { MODULE_CATALOG } from '../src/modules/registry';
+import { registerUser } from '../src/server/auth/account';
+import { currentUserId, runAsUser } from '../src/server/context';
+import { prisma } from '../src/lib/db';
 import { createInstallments, ensureRecurringForRange, setOpeningBalance } from '../src/server/finance';
 
-const prisma = new PrismaClient();
+const DEMO = { name: 'Demo', email: 'demo@orbita.local', password: 'orbita-demo-123' };
 
 const CATEGORIES = [
   { name: 'Moradia', color: '#3B82F6' },
@@ -19,7 +21,7 @@ const CATEGORIES = [
 async function seedModules() {
   for (const [index, module] of MODULE_CATALOG.entries()) {
     await prisma.module.upsert({
-      where: { key: module.key },
+      where: { userId_key: { userId: currentUserId(), key: module.key } },
       update: {},
       create: { key: module.key, enabled: module.defaultEnabled, position: index },
     });
@@ -30,7 +32,11 @@ async function seedFinance() {
   if ((await prisma.entry.count()) > 0) return;
 
   for (const category of CATEGORIES) {
-    await prisma.category.upsert({ where: { name: category.name }, update: {}, create: category });
+    await prisma.category.upsert({
+      where: { userId_name: { userId: currentUserId(), name: category.name } },
+      update: {},
+      create: category,
+    });
   }
   const byName = Object.fromEntries(
     (await prisma.category.findMany()).map((category) => [category.name, category.id]),
@@ -105,8 +111,14 @@ async function seedFinance() {
 }
 
 async function main() {
-  await seedModules();
-  await seedFinance();
+  const host = new URL(process.env.DATABASE_URL ?? '').hostname;
+  if (!['localhost', '127.0.0.1'].includes(host)) throw new Error('A seed só roda em um Postgres local.');
+  const user = (await prisma.user.findUnique({ where: { email: DEMO.email } })) ?? (await registerUser(DEMO));
+  await runAsUser(user.id, async () => {
+    await seedModules();
+    await seedFinance();
+  });
+  console.log(`Conta de demonstração: ${DEMO.email} / ${DEMO.password}`);
 }
 
 main()

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { badRequest, handle, json, notFound, parseBody } from '@/lib/http';
 import { MODULE_CATALOG, findModule, findSubmodule } from '@/modules/registry';
 import { moduleUpdateSchema } from '@/lib/validators';
+import { currentUserId } from '@/server/context';
 
 type Context = { params: Promise<{ key: string }> };
 
@@ -15,7 +16,7 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
   const index = MODULE_CATALOG.findIndex((module) => module.key === key);
   const position = index >= 0 ? index : await prisma.module.count();
   const saved = await prisma.module.upsert({
-    where: { key },
+    where: { userId_key: { userId: currentUserId(), key } },
     update: { enabled: body.enabled },
     create: { key, enabled: body.enabled, position },
   });

@@ -1,7 +1,3 @@
-export const profile = {
-  name: process.env.NEXT_PUBLIC_USER_NAME ?? 'Jackson',
-};
-
 export const initials = (name: string) =>
   name
     .split(' ')

@@ -1,5 +1,5 @@
 import { todayISO } from '@/lib/dates';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/db';
 import { rangeQuerySchema } from '@/lib/validators';
 import { createPurchases, deletePurchase } from '../cards';
@@ -18,6 +18,21 @@ import { createNote, getGraph, getNote, listNotes, updateNote } from '../notes';
 import { createMilestone, createProject, deleteProject, getProject, getReport } from '../projects';
 import { createVehicle, listVehicles } from '../vehicles';
 import { createVehicleTaxes, listVehicleTaxes, updateVehicleTax } from '../taxes';
+
+const session = vi.hoisted(() => ({ userId: 'test-user' }));
+
+vi.mock('../context', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../context')>()),
+  currentUserId: () => session.userId,
+}));
+
+beforeAll(async () => {
+  await prisma.user.upsert({
+    where: { id: session.userId },
+    update: {},
+    create: { id: session.userId, name: 'Teste', email: 'teste@orbita.local', passwordHash: 'x' },
+  });
+});
 
 async function reset() {
   await prisma.project.deleteMany();

@@ -19,6 +19,8 @@ export class HttpError extends Error {
   }
 }
 
+export const badRequest = (message: string) => new HttpError(400, message);
+
 export interface DescribedError {
   status: number;
   body: ErrorBody;
@@ -29,6 +31,10 @@ const MIGRATE = 'Rode npm run db:migrate e reinicie o servidor.';
 const STALE_CLIENT = /reading '(findMany|findUnique|findFirst|create|update|upsert|delete|deleteMany|count)'/;
 
 const FIELDS: Record<string, string> = {
+  email: 'E-mail',
+  password: 'Senha',
+  currentPassword: 'Senha atual',
+  confirmPassword: 'Confirmação de senha',
   amountCents: 'Valor',
   totalCents: 'Valor total',
   installmentCents: 'Valor da parcela',
@@ -110,7 +116,14 @@ function describePrisma(error: Prisma.PrismaClientKnownRequestError): DescribedE
 
 export function describeError(error: unknown, exposeDetails: boolean): DescribedError {
   if (error instanceof HttpError) {
-    const code = error.status === 404 ? 'NOT_FOUND' : error.status === 409 ? 'DUPLICATE' : 'BAD_REQUEST';
+    const codes: Record<number, string> = {
+      401: 'UNAUTHENTICATED',
+      403: 'FORBIDDEN',
+      404: 'NOT_FOUND',
+      409: 'DUPLICATE',
+      429: 'TOO_MANY_REQUESTS',
+    };
+    const code = codes[error.status] ?? 'BAD_REQUEST';
     return described(error.status, code, error.message, error.reason, error.action);
   }
   if (error instanceof ZodError) {

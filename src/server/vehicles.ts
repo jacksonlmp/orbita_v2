@@ -2,6 +2,7 @@ import type { Vehicle } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { badRequest } from '@/lib/http';
 import type { VehicleDTO, VehiclesDTO } from '@/types/car';
+import { currentUserId } from './context';
 
 const SELECTED_KEY = 'selectedVehicleId';
 
@@ -29,7 +30,9 @@ async function adoptOrphans(firstId: string) {
 export async function getSelectedVehicleId(): Promise<string | null> {
   const vehicles = await prisma.vehicle.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true } });
   if (vehicles.length === 0) return null;
-  const stored = await prisma.setting.findUnique({ where: { key: SELECTED_KEY } });
+  const stored = await prisma.setting.findUnique({
+    where: { userId_key: { userId: currentUserId(), key: SELECTED_KEY } },
+  });
   const selected = vehicles.find((vehicle) => vehicle.id === stored?.value) ?? vehicles[0];
   return selected.id;
 }
@@ -50,7 +53,7 @@ export async function selectVehicle(id: string): Promise<boolean> {
   const vehicle = await prisma.vehicle.findUnique({ where: { id } });
   if (!vehicle) return false;
   await prisma.setting.upsert({
-    where: { key: SELECTED_KEY },
+    where: { userId_key: { userId: currentUserId(), key: SELECTED_KEY } },
     update: { value: id },
     create: { key: SELECTED_KEY, value: id },
   });

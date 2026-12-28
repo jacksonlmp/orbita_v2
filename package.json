@@ -15,6 +15,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:up": "docker compose up -d --wait db",
     "db:import": "tsx scripts/import-sqlite.ts",
+    "auth:claim": "tsx scripts/claim-data.ts",
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate",
     "format:check": "prettier --check src scripts"

@@ -2,6 +2,7 @@ import type { ValeCategory, ValeCredit, ValeExpense } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { toISODate } from '@/lib/dates';
 import type { ValeCategoryDTO, ValeCreditDTO, ValeExpenseDTO, ValeSummaryDTO } from '@/types/cards';
+import { currentUserId } from './context';
 
 const MONTHLY_KEY = 'valeMonthlyCents';
 const DEFAULT_MONTHLY = 125000;
@@ -37,18 +38,24 @@ export const toValeCreditDTO = (credit: ValeCredit): ValeCreditDTO => ({
 export async function ensureValeDefaults(): Promise<void> {
   if ((await prisma.valeCategory.count()) > 0) return;
   for (const category of DEFAULT_CATEGORIES) {
-    await prisma.valeCategory.upsert({ where: { name: category.name }, update: {}, create: category });
+    await prisma.valeCategory.upsert({
+      where: { userId_name: { userId: currentUserId(), name: category.name } },
+      update: {},
+      create: category,
+    });
   }
 }
 
 export async function getValeMonthly(): Promise<number> {
-  const setting = await prisma.setting.findUnique({ where: { key: MONTHLY_KEY } });
+  const setting = await prisma.setting.findUnique({
+    where: { userId_key: { userId: currentUserId(), key: MONTHLY_KEY } },
+  });
   return setting ? Number(setting.value) || DEFAULT_MONTHLY : DEFAULT_MONTHLY;
 }
 
 export async function setValeMonthly(cents: number): Promise<void> {
   await prisma.setting.upsert({
-    where: { key: MONTHLY_KEY },
+    where: { userId_key: { userId: currentUserId(), key: MONTHLY_KEY } },
     update: { value: String(cents) },
     create: { key: MONTHLY_KEY, value: String(cents) },
   });
