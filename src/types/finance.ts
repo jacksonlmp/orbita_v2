@@ -65,6 +65,39 @@ export interface FlowPointDTO {
   entryCount: number;
 }
 
+export interface ReportCategoryDTO {
+  id: string | null;
+  name: string;
+  color: string;
+  amountCents: number;
+  previousCents: number;
+}
+
+export interface InsightDTO {
+  id: string;
+  tone: 'good' | 'warn' | 'info';
+  title: string;
+  message: string;
+}
+
+export interface ReportDTO {
+  month: string;
+  incomeCents: number;
+  spentCents: number;
+  previousSpentCents: number;
+  changePct: number | null;
+  paidCents: number;
+  pendingCents: number;
+  overdueCount: number;
+  installmentCents: number;
+  recurringCents: number;
+  savedCents: number;
+  categories: ReportCategoryDTO[];
+  topExpenses: EntryDTO[];
+  trend: { month: string; spentCents: number }[];
+  insights: InsightDTO[];
+}
+
 export interface ModuleDTO {
   key: string;
   name: string;
