@@ -113,7 +113,7 @@ export function TaxEditForm({
           ))}
         </div>
         {tax && tax.paidCents > 0 && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             As parcelas pagas continuam pagas, mas passam a usar o novo valor e a nova data.
           </p>
         )}

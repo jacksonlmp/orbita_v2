@@ -13,7 +13,15 @@ const config: Config = {
         danger: '#EF4444',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: [
+          'var(--font-inter)',
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'sans-serif',
+        ],
       },
       fontSize: {
         xs: ['0.84rem', { lineHeight: '1.25rem' }],
@@ -25,8 +33,7 @@ const config: Config = {
         '3xl': ['2.125rem', { lineHeight: '2.5rem' }],
       },
       boxShadow: {
-        glass: '0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05)',
-        glow: '0 0 24px rgba(59,130,246,0.35)',
+        glass: '0 1px 3px rgba(0,0,0,0.24)',
       },
     },
   },

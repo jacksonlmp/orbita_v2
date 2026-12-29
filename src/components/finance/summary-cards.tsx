@@ -26,27 +26,25 @@ function CardShell({
   label,
   value,
   icon,
-  tint,
   footer,
   action,
 }: {
   label: string;
   value: string;
   icon: React.ReactNode;
-  tint: string;
   footer: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <GlassCard className="flex flex-col gap-4 p-5">
+    <GlassCard className="flex flex-col gap-4 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-white">{value}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-white xl:text-3xl">{value}</p>
         </div>
         <div className="flex items-center gap-1">
           {action}
-          <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${tint}`}>{icon}</div>
+          <div className="flex h-8 w-8 items-center justify-center text-gray-400">{icon}</div>
         </div>
       </div>
       <div className="border-t border-white/10 pt-3">{footer}</div>
@@ -121,11 +119,10 @@ export function SummaryCards({ month }: { month: string }) {
       <CardShell
         label="Saldo total consolidado"
         value={formatBRL(data.balanceCents)}
-        icon={<Wallet size={18} className="text-emerald-300" />}
-        tint="bg-emerald-500/15"
+        icon={<Wallet size={20} />}
         action={
           <IconButton aria-label="Ajustar saldo" title="Ajustar saldo" onClick={() => setEditing(true)}>
-            <Pencil size={14} />
+            <Pencil size={16} />
           </IconButton>
         }
         footer={
@@ -143,8 +140,7 @@ export function SummaryCards({ month }: { month: string }) {
       <CardShell
         label={`Contas a vencer · ${monthLong(month)}`}
         value={formatBRL(data.pendingExpenseCents)}
-        icon={<ReceiptText size={18} className="text-red-300" />}
-        tint="bg-red-500/15"
+        icon={<ReceiptText size={20} />}
         footer={
           data.pendingCount === 0 ? (
             <Badge tone="ok">
@@ -164,8 +160,7 @@ export function SummaryCards({ month }: { month: string }) {
       <CardShell
         label={`Resultado do mês`}
         value={formatBRL(data.resultCents)}
-        icon={<TrendingUp size={18} className="text-blue-300" />}
-        tint="bg-blue-500/15"
+        icon={<TrendingUp size={20} />}
         footer={
           <p className="text-xs text-gray-400">
             Receitas <span className="font-medium text-green-300">{formatBRL(data.incomeCents)}</span> ·

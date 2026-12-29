@@ -105,7 +105,7 @@ export function ReserveForm({
             </select>
           </Field>
           {cards?.length === 0 && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-400">
               Nenhum cartão cadastrado.{' '}
               <Link href="/financeiro/cartoes" className="text-accent">
                 Cadastrar em Cartões

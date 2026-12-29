@@ -74,32 +74,32 @@ export default function GasolinaPage() {
 
         <div className="flex justify-end">
           <Button variant="primary" onClick={() => openForm(null)}>
-            <Plus size={17} /> Novo abastecimento
+            <Plus size={16} /> Novo abastecimento
           </Button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile icon={<Fuel size={22} />} label="Gasto no mês" value={formatBRL(total)} />
+          <StatTile icon={<Fuel size={20} />} label="Gasto no mês" value={formatBRL(total)} />
           <StatTile
-            icon={<Droplets size={22} />}
+            icon={<Droplets size={20} />}
             label="Litros no mês"
             value={liters > 0 ? `${liters.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} L` : '—'}
           />
           <StatTile
-            icon={<Receipt size={22} />}
+            icon={<Receipt size={20} />}
             label="Preço médio por litro"
             value={priceLiters > 0 ? formatBRL(Math.round(priceBase / priceLiters)) : '—'}
           />
           <StatTile
-            icon={<Fuel size={22} />}
+            icon={<Fuel size={20} />}
             label="Abastecimentos"
             value={String(monthData?.entries.length ?? 0)}
           />
         </div>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           {monthData && monthData.entries.length === 0 ? (
-            <p className="py-10 text-center text-gray-500">Nenhum abastecimento em {monthLong(month)}.</p>
+            <p className="py-12 text-center text-gray-400">Nenhum abastecimento em {monthLong(month)}.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-left text-sm">
@@ -132,12 +132,12 @@ export default function GasolinaPage() {
                           {entry.km != null ? entry.km.toLocaleString('pt-BR') : '—'}
                         </td>
                         <td className="py-2 text-right">
-                          <div className="flex justify-end gap-0.5">
+                          <div className="flex justify-end gap-1">
                             <IconButton aria-label="Editar abastecimento" onClick={() => openForm(entry)}>
-                              <Pencil size={15} />
+                              <Pencil size={16} />
                             </IconButton>
                             <IconButton aria-label="Excluir abastecimento" onClick={() => setDeleting(entry)}>
-                              <Trash2 size={15} />
+                              <Trash2 size={16} />
                             </IconButton>
                           </div>
                         </td>

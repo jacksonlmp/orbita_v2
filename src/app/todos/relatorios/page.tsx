@@ -35,7 +35,7 @@ interface TooltipProps {
 function CountTooltip({ active, label, payload }: TooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
+    <div className="rounded-lg border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
       <p className="mb-1 font-semibold text-gray-100">{label ?? payload[0].name}</p>
       <p className="text-gray-300">
         <span className="font-medium text-white">{payload[0].value}</span> concluída(s)
@@ -74,23 +74,23 @@ export default function RelatoriosPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
-          icon={<CheckCircle2 size={22} />}
+          icon={<CheckCircle2 size={20} />}
           label="Concluídas no período"
           value={String(data?.total ?? 0)}
         />
         <StatTile
-          icon={<TrendingUp size={22} />}
+          icon={<TrendingUp size={20} />}
           label="Média por dia"
           value={(data?.averagePerDay ?? 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
         />
         <StatTile
-          icon={<Medal size={22} />}
+          icon={<Medal size={20} />}
           label="Melhor dia"
           value={data?.bestDay ? `${data.bestDay.count} tarefas` : '—'}
           hint={data?.bestDay ? shortDate(data.bestDay.day) : undefined}
         />
         <StatTile
-          icon={<Flame size={22} />}
+          icon={<Flame size={20} />}
           label="Sequência atual"
           value={`${data?.streak ?? 0} ${data?.streak === 1 ? 'dia' : 'dias'}`}
           hint="Dias seguidos com tarefas concluídas"
@@ -98,7 +98,7 @@ export default function RelatoriosPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <GlassCard className="p-5 xl:col-span-2">
+        <GlassCard className="p-4 xl:col-span-2">
           <CardHeader title="Tarefas concluídas por dia" subtitle={`Últimos ${period} dias`} />
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -136,7 +136,7 @@ export default function RelatoriosPage() {
           </div>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <CardHeader title="Por etiqueta" subtitle="Tarefas concluídas" />
           {hasData ? (
             <>
@@ -171,28 +171,28 @@ export default function RelatoriosPage() {
               </ul>
             </>
           ) : (
-            <p className="py-16 text-center text-sm text-gray-500">Sem tarefas concluídas no período.</p>
+            <p className="py-16 text-center text-sm text-gray-400">Sem tarefas concluídas no período.</p>
           )}
         </GlassCard>
       </div>
 
-      <GlassCard className="p-5">
+      <GlassCard className="p-4">
         <CardHeader title="Histórico" subtitle="O que foi feito em cada dia" />
         {hasData ? (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {data?.history.map((group) => (
               <div key={group.day}>
-                <p className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5 text-sm font-semibold text-gray-200">
+                <p className="mb-2 flex items-center justify-between border-b border-white/10 pb-2 text-sm font-semibold text-gray-200">
                   <span>{longDay(group.day)}</span>
-                  <span className="font-normal text-gray-500">{group.items.length} concluída(s)</span>
+                  <span className="font-normal text-gray-400">{group.items.length} concluída(s)</span>
                 </p>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {group.items.map((item) => (
                     <li
                       key={item.id}
                       className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-300"
                     >
-                      <CheckCircle2 size={15} className="text-green-400" />
+                      <CheckCircle2 size={16} className="text-green-400" />
                       <span className="text-gray-100">{item.title}</span>
                       {item.tags.map((tag) => (
                         <TagChip key={tag.id} tag={tag} />
@@ -204,7 +204,7 @@ export default function RelatoriosPage() {
             ))}
           </div>
         ) : (
-          <p className="py-10 text-center text-sm text-gray-500">Nenhuma tarefa concluída neste período.</p>
+          <p className="py-12 text-center text-sm text-gray-400">Nenhuma tarefa concluída neste período.</p>
         )}
       </GlassCard>
     </div>

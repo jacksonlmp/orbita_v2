@@ -19,7 +19,7 @@ export function PriorityPicker({ value, onChange }: { value: number; onChange: (
           title={item.name}
           onClick={() => onChange(item.value)}
           className={clsx(
-            'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition',
+            'flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition',
             value === item.value ? 'bg-white/10' : 'border-white/10 text-gray-400 hover:bg-white/5',
           )}
           style={value === item.value ? { borderColor: `${item.color}99`, color: item.color } : undefined}
@@ -40,7 +40,7 @@ export function TagPicker({ value, onChange }: { value: string[]; onChange: (val
     onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {tags?.map((tag) => (
         <TagChip key={tag.id} tag={tag} active={value.includes(tag.id)} onClick={() => toggle(tag.id)} />
       ))}
@@ -51,7 +51,7 @@ export function TagPicker({ value, onChange }: { value: string[]; onChange: (val
         title="Gerenciar etiquetas"
         className="flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-white/20 text-gray-400 transition hover:border-white/40 hover:text-white"
       >
-        <Plus size={13} />
+        <Plus size={12} />
       </button>
       <TagManager open={managing} onClose={() => setManaging(false)} />
     </div>
@@ -104,7 +104,7 @@ export function RepeatPicker({ value, onChange }: { value: number[]; onChange: (
         ))}
       </select>
       {selected === 'CUSTOM' && (
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           {WEEKDAY_INITIALS.map((initial, day) => (
             <button
               key={day}

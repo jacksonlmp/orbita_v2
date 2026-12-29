@@ -8,6 +8,7 @@ import { GlassCard } from '@/components/ui/glass-card';
 import { DashboardEditor } from '@/components/modules/dashboard-editor';
 import { SidebarOrder } from '@/components/modules/sidebar-order';
 import { ModuleIcon } from '@/components/ui/module-icon';
+import { PageHeader } from '@/components/ui/page-header';
 import { useToast } from '@/components/ui/toast';
 import { useModuleMutation, useModules } from '@/hooks/finance';
 import type { ModuleDTO } from '@/types/finance';
@@ -50,14 +51,13 @@ export default function ModulosPage() {
   const activeCount = modules?.filter((module) => module.enabled).length ?? 0;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold text-white">Módulos</h1>
-        <p className="mt-1 text-base text-gray-400">
-          Selecione os módulos que você quer usar. Os escolhidos aparecem na barra lateral
-          {modules ? ` (${activeCount} ativo${activeCount === 1 ? '' : 's'})` : ''}.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Módulos"
+        subtitle={`Selecione os módulos que você quer usar. Os escolhidos aparecem na barra lateral${
+          modules ? ` (${activeCount} ativo${activeCount === 1 ? '' : 's'})` : ''
+        }.`}
+      />
 
       {modules && <SidebarOrder modules={modules} />}
 
@@ -66,23 +66,17 @@ export default function ModulosPage() {
         {modules?.map((module) => (
           <GlassCard
             key={module.key}
-            className={clsx(
-              'flex flex-col gap-4 p-6 transition',
-              module.enabled && 'border-accent/50 bg-accent/10 shadow-glow',
-            )}
+            className={clsx('flex flex-col gap-4 p-6 transition', module.enabled && 'border-accent/40')}
           >
             <div className="flex items-start justify-between gap-3">
               <div
-                className={clsx(
-                  'flex h-14 w-14 items-center justify-center rounded-2xl',
-                  module.enabled ? 'bg-accent/20 text-blue-300' : 'bg-white/5 text-gray-300',
-                )}
+                className={clsx('flex h-8 items-center', module.enabled ? 'text-blue-300' : 'text-gray-300')}
               >
-                <ModuleIcon name={module.icon} size={26} />
+                <ModuleIcon name={module.icon} size={24} />
               </div>
               {module.enabled && (
                 <Badge tone="info">
-                  <Check size={13} /> Ativo
+                  <Check size={12} /> Ativo
                 </Badge>
               )}
               {!module.implemented && !module.enabled && <Badge>Em breve</Badge>}
@@ -91,18 +85,18 @@ export default function ModulosPage() {
               <h2 className="text-lg font-semibold text-white">{module.name}</h2>
               <p className="mt-1 text-base text-gray-400">{module.description}</p>
               {!module.implemented && module.enabled && (
-                <p className="mt-2 text-sm text-gray-500">Este módulo ainda está em construção.</p>
+                <p className="mt-2 text-sm text-gray-400">Este módulo ainda está em construção.</p>
               )}
             </div>
             {module.enabled && module.children.length > 0 && (
-              <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <div className="border-t border-white/10 pt-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
                   Submódulos
                 </p>
                 <ul className="space-y-1">
                   {module.children.map((child) => (
-                    <li key={child.key} className="flex items-center gap-3 py-1.5">
-                      <ModuleIcon name={child.icon} size={18} className="text-gray-400" />
+                    <li key={child.key} className="flex items-center gap-3 py-2">
+                      <ModuleIcon name={child.icon} size={20} className="text-gray-400" />
                       <span className="flex-1 text-base text-gray-100">{child.name}</span>
                       {child.fixed ? (
                         <Badge>Fixo</Badge>
@@ -141,7 +135,7 @@ export default function ModulosPage() {
                 'Remover da barra lateral'
               ) : (
                 <>
-                  <Plus size={17} /> Adicionar à barra lateral
+                  <Plus size={16} /> Adicionar à barra lateral
                 </>
               )}
             </Button>

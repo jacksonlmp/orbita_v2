@@ -104,9 +104,9 @@ export default function EmBrevePage() {
             >
               <h3 className="mb-3 px-1 text-sm font-semibold text-gray-200">
                 {boardHeader(day, today)}{' '}
-                <span className="ml-1 font-normal text-gray-500">{items.length}</span>
+                <span className="ml-1 font-normal text-gray-400">{items.length}</span>
               </h3>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {items.map((item) => (
                   <BoardCard
                     key={item.key}
@@ -122,7 +122,7 @@ export default function EmBrevePage() {
                 ) : (
                   <button
                     onClick={() => setAddingDay(day)}
-                    className="flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm text-gray-400 transition hover:text-white"
+                    className="flex items-center gap-2 rounded-lg px-1 py-2 text-sm text-gray-400 transition hover:text-white"
                   >
                     <Plus size={16} className="text-red-400" /> Adicionar tarefa
                   </button>
@@ -157,7 +157,7 @@ function BoardCard({
       onDragStart={(event) => event.dataTransfer.setData('text/plain', item.taskId)}
       onClick={onOpen}
       onKeyDown={(event) => event.key === 'Enter' && onOpen()}
-      className="flex cursor-pointer gap-2.5 rounded-xl border border-white/10 bg-white/[0.05] p-3 shadow-glass transition hover:bg-white/[0.08]"
+      className="flex cursor-pointer gap-3 rounded-lg border border-white/10 bg-white/[0.05] p-3 shadow-glass transition hover:bg-white/[0.08]"
     >
       <CheckCircle
         checked={item.completed}
@@ -166,11 +166,11 @@ function BoardCard({
         label={item.completed ? 'Reabrir tarefa' : 'Concluir tarefa'}
       />
       <div className="min-w-0 flex-1">
-        <p className={clsx('text-sm', item.completed ? 'text-gray-500 line-through' : 'text-gray-100')}>
+        <p className={clsx('text-sm', item.completed ? 'text-gray-400 line-through' : 'text-gray-100')}>
           {item.title}
         </p>
         {(recurring || item.tags.length > 0) && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {recurring && <Repeat size={12} className="text-amber-400" aria-label="Recorrente" />}
             {item.tags.map((tag) => (
               <TagChip key={tag.id} tag={tag} />

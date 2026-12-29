@@ -251,7 +251,7 @@ export function NoteEditor({
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex items-start gap-2">
         <input
-          className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-white outline-none placeholder:text-gray-600"
+          className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-white outline-none placeholder:text-gray-500"
           value={title}
           maxLength={120}
           placeholder="Título da nota"
@@ -264,7 +264,7 @@ export function NoteEditor({
         <span
           className={clsx(
             'mt-2 shrink-0 text-xs',
-            status === 'saved' && 'text-gray-500',
+            status === 'saved' && 'text-gray-400',
             status === 'saving' && 'text-gray-400',
             status === 'dirty' && 'text-amber-400',
           )}
@@ -284,7 +284,7 @@ export function NoteEditor({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-0.5">
+        <div className="flex flex-wrap gap-1">
           {tools.map((tool) => (
             <IconButton key={tool.label} aria-label={tool.label} title={tool.label} onClick={tool.run}>
               <tool.icon size={16} />
@@ -319,12 +319,12 @@ export function NoteEditor({
               onChange={(event) => update(event.target.value, event.target.selectionStart)}
               onClick={(event) => detectTrigger(content, event.currentTarget.selectionStart)}
               onBlur={() => setTimeout(() => setTrigger(null), 150)}
-              className="h-full min-h-[320px] w-full resize-none rounded-xl border border-white/10 bg-white/[0.03] p-4 font-mono text-sm leading-6 text-gray-100 outline-none transition placeholder:text-gray-600 focus:border-accent/50"
+              className="h-full min-h-[320px] w-full resize-none rounded-lg border border-white/10 bg-white/[0.03] p-4 font-mono text-sm leading-6 text-gray-100 outline-none transition placeholder:text-gray-500 focus:border-accent/50"
             />
             {trigger && suggestions.length > 0 && (
               <ul
                 role="listbox"
-                className="absolute bottom-3 left-3 z-10 w-72 overflow-hidden rounded-xl border border-white/10 bg-[#141824] shadow-glass"
+                className="absolute bottom-3 left-3 z-10 w-72 overflow-hidden rounded-lg border border-white/10 bg-[#141824] shadow-glass"
               >
                 {suggestions.map((item, index) => (
                   <li key={item.id}>
@@ -350,7 +350,7 @@ export function NoteEditor({
           </div>
         )}
         {mode !== 'edit' && (
-          <div className="min-h-[320px] overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="min-h-[320px] overflow-y-auto rounded-lg border border-white/10 bg-white/[0.02] p-4">
             {content.trim() ? (
               <MarkdownView
                 content={content}
@@ -360,18 +360,18 @@ export function NoteEditor({
                 onCreateNote={createGhost}
               />
             ) : (
-              <p className="text-sm text-gray-600">A visualização aparece aqui.</p>
+              <p className="text-sm text-gray-500">A visualização aparece aqui.</p>
             )}
           </div>
         )}
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+      <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
           Referenciada em · {note.backlinks.length}
         </p>
         {note.backlinks.length === 0 ? (
-          <p className="text-sm text-gray-600">Nenhuma nota aponta para esta ainda.</p>
+          <p className="text-sm text-gray-500">Nenhuma nota aponta para esta ainda.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {note.backlinks.map((link) => (
@@ -379,7 +379,7 @@ export function NoteEditor({
                 key={link.id}
                 type="button"
                 onClick={() => onOpenNote(link.id)}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-sm text-blue-300 transition hover:bg-white/10"
+                className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-sm text-blue-300 transition hover:bg-white/10"
               >
                 {link.title}
               </button>

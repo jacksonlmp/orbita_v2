@@ -12,7 +12,7 @@ import { moveInList } from '@/domain/projects/ordering';
 import { useModuleOrderMutation } from '@/hooks/finance';
 import type { ModuleDTO } from '@/types/finance';
 
-const row = 'flex items-center gap-3 rounded-xl border p-3';
+const row = 'flex items-center gap-3 rounded-lg border p-3';
 
 export function SidebarOrder({ modules }: { modules: ModuleDTO[] }) {
   const reorder = useModuleOrderMutation();
@@ -37,14 +37,14 @@ export function SidebarOrder({ modules }: { modules: ModuleDTO[] }) {
   };
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <h2 className="card-title text-lg font-semibold text-white">Ordem da barra lateral</h2>
       <p className="mt-1 text-sm text-gray-400">
         Arraste os módulos ou use as setas. O Dashboard fica sempre no topo.
       </p>
       <ol className="mt-4 max-w-xl space-y-2">
         <li className={clsx(row, 'border-white/5 text-gray-400')}>
-          <LayoutDashboard size={18} className="ml-7" />
+          <LayoutDashboard size={20} className="ml-8" />
           <span className="flex-1 text-sm font-bold">Dashboard</span>
           <Badge>Fixo</Badge>
         </li>
@@ -75,22 +75,22 @@ export function SidebarOrder({ modules }: { modules: ModuleDTO[] }) {
               dragging === module.key && 'opacity-50',
             )}
           >
-            <GripVertical size={16} className="text-gray-500" />
-            <ModuleIcon name={module.icon} size={18} className="text-gray-300" />
+            <GripVertical size={16} className="text-gray-400" />
+            <ModuleIcon name={module.icon} size={20} className="text-gray-300" />
             <span className="flex-1 text-sm font-bold text-gray-100">{module.name}</span>
             <IconButton
               aria-label={`Subir ${module.name}`}
               disabled={index === 0}
               onClick={() => move(module.key, index - 1)}
             >
-              <ArrowUp size={15} />
+              <ArrowUp size={16} />
             </IconButton>
             <IconButton
               aria-label={`Descer ${module.name}`}
               disabled={index === enabled.length - 1}
               onClick={() => move(module.key, index + 1)}
             >
-              <ArrowDown size={15} />
+              <ArrowDown size={16} />
             </IconButton>
           </li>
         ))}

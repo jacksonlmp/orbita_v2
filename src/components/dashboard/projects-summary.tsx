@@ -18,7 +18,7 @@ export function ProjectsSummary({ data }: { data: ProjectsOverviewDTO | undefine
   const projects = data?.activeProjects ?? [];
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Projetos"
         subtitle="Projetos ativos e próximos marcos"
@@ -29,9 +29,9 @@ export function ProjectsSummary({ data }: { data: ProjectsOverviewDTO | undefine
         }
       />
       {data && projects.length === 0 ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhum projeto ativo.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhum projeto ativo.</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[1fr_1.6fr]">
+        <div className="grid gap-x-12 gap-y-4 md:grid-cols-[1fr_1.6fr]">
           <div className="grid grid-cols-3 gap-4 md:grid-cols-1 md:gap-3">
             <Stat label="Ativos" value={projects.length} />
             <Stat
@@ -46,7 +46,7 @@ export function ProjectsSummary({ data }: { data: ProjectsOverviewDTO | undefine
               {projects.slice(0, 4).map((project) => (
                 <li key={project.id}>
                   <Link href={`/projetos/${project.id}`} className="block">
-                    <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                    <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                       <span className="flex min-w-0 items-center gap-2 text-gray-100">
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -64,12 +64,12 @@ export function ProjectsSummary({ data }: { data: ProjectsOverviewDTO | undefine
               ))}
             </ul>
             {(data?.upcomingMilestones.length ?? 0) > 0 && (
-              <ul className="space-y-1.5 border-t border-white/10 pt-3">
+              <ul className="space-y-2 border-t border-white/10 pt-3">
                 {data?.upcomingMilestones.slice(0, 3).map((milestone) => (
                   <li key={milestone.id} className="flex items-center gap-2 text-sm">
-                    <Flag size={13} style={{ color: milestone.projectColor }} className="shrink-0" />
+                    <Flag size={12} style={{ color: milestone.projectColor }} className="shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-gray-200">{milestone.title}</span>
-                    <span className="shrink-0 text-xs text-gray-500">{formatDateBR(milestone.date)}</span>
+                    <span className="shrink-0 text-xs text-gray-400">{formatDateBR(milestone.date)}</span>
                   </li>
                 ))}
               </ul>

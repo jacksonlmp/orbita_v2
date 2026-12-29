@@ -24,7 +24,7 @@ interface TooltipProps {
 function CountTooltip({ active, label, payload }: TooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
+    <div className="rounded-lg border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
       <p className="mb-1 font-semibold text-gray-100">Semana de {label}</p>
       <p className="text-gray-300">
         <span className="font-medium text-white">{payload[0].value}</span> cartão(ões) concluído(s)
@@ -62,24 +62,24 @@ export default function RelatoriosProjetosPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
-          icon={<FolderKanban size={22} />}
+          icon={<FolderKanban size={20} />}
           label="Projetos ativos"
           value={String(data?.activeProjects ?? 0)}
         />
         <StatTile
-          icon={<CheckCircle2 size={22} />}
+          icon={<CheckCircle2 size={20} />}
           label="Cartões concluídos"
           value={String(data?.completedCards ?? 0)}
           hint={`Últimos ${period} dias`}
         />
         <StatTile
-          icon={<AlertTriangle size={22} />}
+          icon={<AlertTriangle size={20} />}
           label="Cartões atrasados"
           value={String(data?.overdueCards ?? 0)}
           hint="Em projetos ativos"
         />
         <StatTile
-          icon={<FileText size={22} />}
+          icon={<FileText size={20} />}
           label="Notas criadas"
           value={String(data?.notesCreated ?? 0)}
           hint={`Últimos ${period} dias`}
@@ -87,7 +87,7 @@ export default function RelatoriosProjetosPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <GlassCard className="p-5 xl:col-span-2">
+        <GlassCard className="p-4 xl:col-span-2">
           <CardHeader title="Cartões concluídos por semana" subtitle={`Últimos ${period} dias`} />
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -124,17 +124,17 @@ export default function RelatoriosProjetosPage() {
           </div>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <CardHeader title="Projetos parados" subtitle="Ativos sem atividade há 14 dias ou mais" />
           {data && data.stalled.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">Nenhum projeto parado. 🎉</p>
+            <p className="py-8 text-center text-sm text-gray-400">Nenhum projeto parado. 🎉</p>
           ) : (
             <ul className="space-y-2">
               {data?.stalled.map((project) => (
                 <li key={project.id}>
                   <Link
                     href={`/projetos/${project.id}`}
-                    className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5"
+                    className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
                   >
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -150,15 +150,15 @@ export default function RelatoriosProjetosPage() {
         </GlassCard>
       </div>
 
-      <GlassCard className="p-5">
+      <GlassCard className="p-4">
         <CardHeader title="Progresso por projeto" subtitle="Cartões concluídos ÷ total" />
         {data && data.projects.length === 0 ? (
-          <p className="py-8 text-center text-sm text-gray-500">Nenhum projeto ainda.</p>
+          <p className="py-8 text-center text-sm text-gray-400">Nenhum projeto ainda.</p>
         ) : (
-          <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+          <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
             {data?.projects.map((project) => (
               <li key={project.id}>
-                <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                   <Link
                     href={`/projetos/${project.id}`}
                     className="flex min-w-0 items-center gap-2 text-gray-100 hover:text-white"

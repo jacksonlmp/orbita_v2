@@ -68,11 +68,11 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
   }, [entries, status, categoryId, sort]);
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-gray-100">Lançamentos de {monthLong(month)}</h2>
-          <p className="mt-0.5 text-xs text-gray-400">{visible.length} lançamento(s)</p>
+          <p className="mt-1 text-xs text-gray-400">{visible.length} lançamento(s)</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
@@ -102,12 +102,18 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead>
-            <tr className="text-xs text-gray-500">
+        <table className="w-full text-left text-sm sm:min-w-[640px]">
+          <thead className="max-sm:hidden">
+            <tr className="text-xs text-gray-400">
               <SortHeader label="Venc." sortKey="dueDate" sort={sort} onSort={toggle} />
               <SortHeader label="Descrição" sortKey="description" sort={sort} onSort={toggle} />
-              <SortHeader label="Categoria" sortKey="category" sort={sort} onSort={toggle} />
+              <SortHeader
+                label="Categoria"
+                sortKey="category"
+                sort={sort}
+                onSort={toggle}
+                className="max-lg:hidden"
+              />
               <SortHeader label="Valor" sortKey="amount" sort={sort} onSort={toggle} align="right" />
               <SortHeader label="Status" sortKey="status" sort={sort} onSort={toggle} className="pl-4" />
               <th className="pb-2" />
@@ -116,28 +122,31 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
           <tbody className="divide-y divide-white/5">
             {isLoading && (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-gray-500">
+                <td colSpan={6} className="py-12 text-center text-gray-400">
                   Carregando...
                 </td>
               </tr>
             )}
             {!isLoading && visible.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-gray-500">
+                <td colSpan={6} className="py-12 text-center text-gray-400">
                   Nenhum lançamento encontrado.
                 </td>
               </tr>
             )}
             {visible.map((entry) => (
-              <tr key={entry.id} className="group transition hover:bg-white/[0.03]">
-                <td className="py-3 text-gray-400">{formatDayMonth(entry.dueDate)}</td>
-                <td className="py-3">
-                  <div className="flex items-center gap-2">
+              <tr
+                key={entry.id}
+                className="group transition hover:bg-white/[0.03] max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:py-3"
+              >
+                <td className="py-3 text-gray-400 max-sm:py-0">{formatDayMonth(entry.dueDate)}</td>
+                <td className="py-3 max-sm:order-first max-sm:w-full max-sm:py-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={clsx('font-medium', entry.paid ? 'text-gray-400' : 'text-gray-100')}>
                       {entry.description}
                     </span>
                     {entry.recurringId && (
-                      <span title="Recorrente" className="text-gray-500">
+                      <span title="Recorrente" className="text-gray-400">
                         <Repeat size={12} />
                       </span>
                     )}
@@ -157,7 +166,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                   </div>
                   <AdvanceNote entry={entry} />
                 </td>
-                <td className="py-3">
+                <td className="py-3 max-lg:hidden">
                   {entry.category ? (
                     <span className="inline-flex items-center gap-2 text-gray-300">
                       <span
@@ -167,21 +176,21 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       {entry.category.name}
                     </span>
                   ) : (
-                    <span className="text-gray-600">—</span>
+                    <span className="text-gray-500">—</span>
                   )}
                 </td>
                 <td
                   className={clsx(
-                    'py-3 text-right font-semibold tabular-nums',
+                    'whitespace-nowrap py-3 text-right font-semibold max-sm:py-0',
                     entry.type === 'INCOME' ? 'text-green-300' : 'text-gray-100',
                   )}
                 >
                   {entry.type === 'INCOME' ? '+ ' : ''}
                   {formatBRL(entry.amountCents)}
                 </td>
-                <td className="py-3 pl-4">{statusBadge(entry)}</td>
-                <td className="py-3">
-                  <div className="flex justify-end gap-0.5">
+                <td className="py-3 pl-4 max-sm:py-0 max-sm:pl-0">{statusBadge(entry)}</td>
+                <td className="py-3 max-sm:ml-auto max-sm:py-0">
+                  <div className="flex justify-end gap-1">
                     {!entry.reserveId && (
                       <IconButton
                         aria-label={entry.paid ? 'Marcar como pendente' : 'Marcar como pago'}
@@ -194,7 +203,7 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                         }
                         onClick={() => togglePaid(entry)}
                       >
-                        {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                        {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                       </IconButton>
                     )}
                     {!entry.reserveId &&
@@ -204,10 +213,10 @@ export function EntryTable({ month, onEdit }: { month: string; onEdit: (entry: E
                       !entry.insuranceId && (
                         <>
                           <IconButton aria-label="Editar" onClick={() => onEdit(entry)}>
-                            <Pencil size={15} />
+                            <Pencil size={16} />
                           </IconButton>
                           <IconButton aria-label="Excluir" onClick={() => setDeleting(entry)}>
-                            <Trash2 size={15} />
+                            <Trash2 size={16} />
                           </IconButton>
                         </>
                       )}

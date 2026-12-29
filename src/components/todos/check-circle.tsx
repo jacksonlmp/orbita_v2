@@ -23,7 +23,7 @@ export function CheckCircle({
         event.stopPropagation();
         onToggle();
       }}
-      className="group mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition"
+      className="group mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition"
       style={{ borderColor: color, backgroundColor: checked ? color : `${color}14` }}
     >
       <Check

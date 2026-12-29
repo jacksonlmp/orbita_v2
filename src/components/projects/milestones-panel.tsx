@@ -51,18 +51,18 @@ export function MilestonesPanel({ projectId }: { projectId?: string }) {
   };
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Marcos"
         subtitle="Entregas e datas importantes"
         action={
           <Button className="h-9" onClick={openForm} disabled={!projects || projects.length === 0}>
-            <Plus size={15} /> Novo marco
+            <Plus size={16} /> Novo marco
           </Button>
         }
       />
       {sorted.length === 0 ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhum marco definido.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhum marco definido.</p>
       ) : (
         <ul className="space-y-1">
           {sorted.map((milestone) => {
@@ -71,7 +71,7 @@ export function MilestonesPanel({ projectId }: { projectId?: string }) {
             return (
               <li
                 key={milestone.id}
-                className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5"
+                className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
               >
                 <input
                   type="checkbox"
@@ -80,16 +80,16 @@ export function MilestonesPanel({ projectId }: { projectId?: string }) {
                   checked={milestone.done}
                   onChange={() => toggle.mutate(milestone)}
                 />
-                <Flag size={14} style={{ color: project?.color ?? '#9CA3AF' }} className="shrink-0" />
+                <Flag size={16} style={{ color: project?.color ?? '#9CA3AF' }} className="shrink-0" />
                 <span
                   className={clsx(
                     'min-w-0 flex-1 truncate text-sm',
-                    milestone.done ? 'text-gray-500 line-through' : 'text-gray-100',
+                    milestone.done ? 'text-gray-400 line-through' : 'text-gray-100',
                   )}
                 >
                   {milestone.title}
                   {!projectId && project && (
-                    <span className="ml-2 text-xs text-gray-500">{project.name}</span>
+                    <span className="ml-2 text-xs text-gray-400">{project.name}</span>
                   )}
                 </span>
                 <span className={clsx('shrink-0 text-xs', late ? 'text-red-400' : 'text-gray-400')}>
@@ -100,7 +100,7 @@ export function MilestonesPanel({ projectId }: { projectId?: string }) {
                   className="opacity-0 focus:opacity-100 group-hover:opacity-100"
                   onClick={() => remove.mutate(milestone.id)}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={16} />
                 </IconButton>
               </li>
             );

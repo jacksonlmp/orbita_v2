@@ -19,7 +19,7 @@ export function LoanTile({
   const pct = Math.round((loan.paidCount / loan.installments) * 100);
   const done = loan.paidCount === loan.installments;
   return (
-    <div onClick={onSelect} className="glass cursor-pointer p-5 transition hover:bg-white/[0.07]">
+    <div onClick={onSelect} className="glass cursor-pointer p-4 transition hover:bg-white/[0.07]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-white">{loan.name}</p>
@@ -27,12 +27,12 @@ export function LoanTile({
             {loan.installments}x de {formatBRL(loan.installmentCents)}
           </p>
         </div>
-        <div className="flex gap-0.5" onClick={(event) => event.stopPropagation()}>
+        <div className="flex gap-1" onClick={(event) => event.stopPropagation()}>
           <IconButton aria-label={`Editar ${loan.name}`} onClick={onEdit}>
-            <Pencil size={15} />
+            <Pencil size={16} />
           </IconButton>
           <IconButton aria-label={`Excluir ${loan.name}`} onClick={onDelete}>
-            <Trash2 size={15} />
+            <Trash2 size={16} />
           </IconButton>
         </div>
       </div>
@@ -43,10 +43,7 @@ export function LoanTile({
       </div>
 
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
       <div className="mt-2 flex justify-between text-sm text-gray-400">
         <span>

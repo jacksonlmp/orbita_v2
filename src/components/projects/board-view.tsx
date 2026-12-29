@@ -44,14 +44,14 @@ function CardTile({
       onClick={onOpen}
       onKeyDown={(event) => event.key === 'Enter' && onOpen()}
       className={clsx(
-        'cursor-pointer rounded-xl border border-l-[3px] border-white/10 bg-white/[0.05] p-3 shadow-glass transition hover:bg-white/[0.08]',
+        'cursor-pointer rounded-lg border border-l-[3px] border-white/10 bg-white/[0.05] p-3 shadow-glass transition hover:bg-white/[0.08]',
         dragging && 'opacity-40',
       )}
       style={{ borderLeftColor: priorityColor(card.priority) }}
     >
-      <p className={clsx('text-sm', isDone ? 'text-gray-500 line-through' : 'text-gray-100')}>{card.title}</p>
+      <p className={clsx('text-sm', isDone ? 'text-gray-400 line-through' : 'text-gray-100')}>{card.title}</p>
       {(card.tags.length > 0 || card.dueDate || card.noteTitle) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {card.tags.map((tag) => (
             <TagChip key={tag.id} tag={tag} />
           ))}
@@ -92,11 +92,11 @@ function AddCard({ columnId, onClose }: { columnId: string; onClose: () => void 
         if (title.trim()) create.mutate(title, { onSuccess: onClose });
       }}
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
-      className="rounded-xl border border-white/10 bg-white/[0.04] p-2"
+      className="rounded-lg border border-white/10 bg-white/[0.04] p-2"
     >
       <input
         ref={input}
-        className="w-full bg-transparent px-1 py-1.5 text-sm text-gray-100 outline-none placeholder:text-gray-500"
+        className="w-full bg-transparent px-1 py-2 text-sm text-gray-100 outline-none placeholder:text-gray-400"
         placeholder="Título do cartão"
         maxLength={200}
         value={title}
@@ -172,9 +172,9 @@ function ColumnHeader({ column, index, total }: { column: BoardColumnDTO; index:
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
         >
           <h3 className="truncate text-sm font-semibold text-gray-200">{column.name}</h3>
-          <span className="text-sm font-normal text-gray-500">{column.cards.length}</span>
+          <span className="text-sm font-normal text-gray-400">{column.cards.length}</span>
           {column.isDone && (
-            <Check size={14} className="shrink-0 text-ok" aria-label="Coluna de concluídos" />
+            <Check size={16} className="shrink-0 text-ok" aria-label="Coluna de concluídos" />
           )}
         </button>
       )}
@@ -189,24 +189,24 @@ function ColumnHeader({ column, index, total }: { column: BoardColumnDTO; index:
           onClick={() => update.mutate({ isDone: !column.isDone })}
           className={clsx(column.isDone && 'text-ok')}
         >
-          <Check size={14} />
+          <Check size={16} />
         </IconButton>
         <IconButton
           aria-label="Mover para a esquerda"
           disabled={index === 0}
           onClick={() => move.mutate(index - 1)}
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={16} />
         </IconButton>
         <IconButton
           aria-label="Mover para a direita"
           disabled={index === total - 1}
           onClick={() => move.mutate(index + 1)}
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={16} />
         </IconButton>
         <IconButton aria-label="Excluir coluna" disabled={total <= 1} onClick={() => setConfirm(true)}>
-          <Trash2 size={14} />
+          <Trash2 size={16} />
         </IconButton>
       </div>
       <ConfirmDelete
@@ -297,13 +297,13 @@ export function BoardView({ projectId }: { projectId: string }) {
             type="button"
             onClick={() => setBoardId(item.id)}
             className={clsx(
-              'rounded-xl border px-3.5 py-1.5 text-sm font-medium transition',
+              'rounded-lg border px-4 py-2 text-sm font-medium transition',
               item.id === activeId
                 ? 'border-accent/40 bg-accent/15 text-white'
                 : 'border-white/10 text-gray-400 hover:bg-white/5',
             )}
           >
-            {item.name} <span className="ml-1 text-xs text-gray-500">{item.cardCount}</span>
+            {item.name} <span className="ml-1 text-xs text-gray-400">{item.cardCount}</span>
           </button>
         ))}
         <Button
@@ -314,7 +314,7 @@ export function BoardView({ projectId }: { projectId: string }) {
             setNewBoard(true);
           }}
         >
-          <Plus size={15} /> Novo quadro
+          <Plus size={16} /> Novo quadro
         </Button>
         {activeId && (
           <IconButton aria-label="Excluir quadro" className="ml-auto" onClick={() => setConfirmBoard(true)}>
@@ -324,7 +324,7 @@ export function BoardView({ projectId }: { projectId: string }) {
       </div>
 
       {boards.length === 0 && (
-        <GlassCard className="p-10 text-center text-gray-400">Este projeto ainda não tem quadros.</GlassCard>
+        <GlassCard className="p-12 text-center text-gray-400">Este projeto ainda não tem quadros.</GlassCard>
       )}
 
       {board && (
@@ -343,13 +343,13 @@ export function BoardView({ projectId }: { projectId: string }) {
               )}
             >
               <ColumnHeader column={column} index={columnIndex} total={board.columns.length} />
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {column.cards.map((card, index) => (
                   <div key={card.id} onDragOver={(event) => hoverCard(column.id, index, event)} onDrop={drop}>
                     {target?.columnId === column.id &&
                       target.index === index &&
                       dragId &&
-                      dragId !== card.id && <div className="mb-2.5 h-1 rounded-full bg-accent" />}
+                      dragId !== card.id && <div className="mb-3 h-1 rounded-full bg-accent" />}
                     <CardTile
                       card={card}
                       isDone={column.isDone}
@@ -374,7 +374,7 @@ export function BoardView({ projectId }: { projectId: string }) {
                   <button
                     type="button"
                     onClick={() => setAddingIn(column.id)}
-                    className="flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm text-gray-400 transition hover:text-white"
+                    className="flex items-center gap-2 rounded-lg px-1 py-2 text-sm text-gray-400 transition hover:text-white"
                   >
                     <Plus size={16} className="text-accent" /> Adicionar cartão
                   </button>

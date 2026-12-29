@@ -46,17 +46,17 @@ export default function IpvaPage() {
       <RequireVehicle>
         <div className="flex justify-end">
           <Button variant="primary" onClick={() => setFormOpen(true)}>
-            <Plus size={17} /> Novo lançamento
+            <Plus size={16} /> Novo lançamento
           </Button>
         </div>
         {taxes?.length === 0 && (
-          <GlassCard className="p-10 text-center text-gray-500">
+          <GlassCard className="p-12 text-center text-gray-400">
             Nenhum IPVA ou licenciamento registrado para este veículo.
           </GlassCard>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {taxes?.map((tax) => (
-            <GlassCard key={tax.id} className="p-5">
+            <GlassCard key={tax.id} className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-white">
@@ -66,29 +66,29 @@ export default function IpvaPage() {
                     {formatBRL(tax.paidCents)} pagos de {formatBRL(tax.totalCents)}
                   </p>
                 </div>
-                <div className="flex gap-0.5">
+                <div className="flex gap-1">
                   <IconButton
                     aria-label={`Editar ${titles[tax.kind]} ${tax.year}`}
                     title="Editar"
                     onClick={() => setEditing(tax)}
                   >
-                    <Pencil size={15} />
+                    <Pencil size={16} />
                   </IconButton>
                   <IconButton
                     aria-label={`Excluir ${titles[tax.kind]} ${tax.year}`}
                     onClick={() => setDeleting(tax)}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                   </IconButton>
                 </div>
               </div>
               <ul className="mt-3 divide-y divide-white/5">
                 {tax.installments.map((entry) => (
                   <li key={entry.id} className="flex items-center gap-3 py-2 text-sm">
-                    <span className="w-10 text-gray-500">
+                    <span className="w-10 text-gray-400">
                       {entry.installmentNumber}/{entry.installmentTotal}
                     </span>
-                    <span className={clsx('flex-1', entry.paid ? 'text-gray-500' : 'text-gray-200')}>
+                    <span className={clsx('flex-1', entry.paid ? 'text-gray-400' : 'text-gray-200')}>
                       {formatDateBR(entry.dueDate)}
                     </span>
                     {entry.paid && <Badge tone="ok">Pago</Badge>}
@@ -102,7 +102,7 @@ export default function IpvaPage() {
                       disabled={toggle.isPending}
                       onClick={() => toggle.mutate(entry)}
                     >
-                      {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                      {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                     </IconButton>
                   </li>
                 ))}

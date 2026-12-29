@@ -8,6 +8,9 @@ import { IconButton } from '@/components/ui/button';
 import { addMonths, currentMonthKey, monthLong, monthRange, monthShort } from '@/lib/dates';
 import { formatBRL } from '@/lib/money';
 
+const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const formatCompact = (cents: number) => compact.format(cents / 100);
+
 const VISIBLE_BEFORE = 4;
 const VISIBLE_AFTER = 1;
 const VIEW_WIDTH = 600;
@@ -115,22 +118,16 @@ export function MonthStrip({
         </div>
       </div>
 
-      <div className="relative rounded-2xl border border-white/5 bg-black/20 p-3">
+      <div className="relative rounded-lg bg-black/20 p-2 sm:p-3">
         <svg
           viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)]"
+          className="pointer-events-none absolute inset-x-2 inset-y-2 z-10 h-[calc(100%-1rem)] w-[calc(100%-1rem)] sm:inset-x-3 sm:inset-y-3 sm:h-[calc(100%-1.5rem)] sm:w-[calc(100%-1.5rem)]"
         >
-          <defs>
-            <linearGradient id="flow-line" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#3B82F6" />
-              <stop offset="100%" stopColor="#8B5CF6" />
-            </linearGradient>
-          </defs>
           <path
             d={smoothPath(extended)}
             fill="none"
-            stroke="url(#flow-line)"
+            stroke="#3B82F6"
             strokeWidth={2.5}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
@@ -138,7 +135,7 @@ export function MonthStrip({
         </svg>
 
         <div
-          className="relative grid gap-2"
+          className="relative grid gap-1 sm:gap-2"
           style={{ gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))` }}
         >
           {months.map((key, index) => {
@@ -150,8 +147,8 @@ export function MonthStrip({
                 onClick={() => onSelect(key)}
                 aria-pressed={selected}
                 className={clsx(
-                  'flex h-40 flex-col items-center justify-between rounded-2xl border px-1.5 py-3 transition',
-                  selected && 'border-accent bg-accent/15 shadow-glow',
+                  'flex h-40 flex-col items-center justify-between rounded-md border px-0 py-3 transition sm:px-2',
+                  selected && 'border-accent bg-accent/15',
                   !selected &&
                     !future &&
                     key !== current &&
@@ -162,17 +159,18 @@ export function MonthStrip({
                     'border-dashed border-white/15 bg-transparent opacity-70 hover:opacity-100',
                 )}
               >
-                <span className="flex flex-col items-center gap-1.5">
+                <span className="flex flex-col items-center gap-2">
                   <span className={clsx('text-base font-semibold', 'text-white')}>{monthShort(key)}</span>
                   {key === current && (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-white">
+                    <span className="rounded bg-blue-600 px-1 py-1 text-[0.625rem] font-semibold uppercase text-white sm:px-2 sm:text-[0.7rem]">
                       Atual
                     </span>
                   )}
                 </span>
-                <span
-                  className={clsx('whitespace-nowrap text-sm font-bold tabular-nums text-white lg:text-base')}
-                >
+                <span className="whitespace-nowrap text-xs font-semibold text-white sm:hidden">
+                  {formatCompact(values[index])}
+                </span>
+                <span className="hidden whitespace-nowrap text-sm font-semibold text-white sm:block lg:text-base">
                   {formatBRL(values[index])}
                 </span>
               </button>
@@ -180,15 +178,13 @@ export function MonthStrip({
           })}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-20">
+        <div className="pointer-events-none absolute inset-x-2 inset-y-2 z-20 sm:inset-x-3 sm:inset-y-3">
           {points.map((point, index) => (
             <span
               key={months[index]}
               className={clsx(
                 'absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#0A0C12]',
-                months[index] === month
-                  ? 'h-4 w-4 border-accent shadow-glow'
-                  : 'h-3 w-3 border-accent-violet',
+                months[index] === month ? 'h-4 w-4 border-accent' : 'h-3 w-3 border-accent',
               )}
               style={{ left: `${(point.x / VIEW_WIDTH) * 100}%`, top: `${point.y}%` }}
             />

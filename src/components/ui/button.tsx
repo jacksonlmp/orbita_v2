@@ -4,8 +4,7 @@ import type { ButtonHTMLAttributes } from 'react';
 type Variant = 'primary' | 'ghost' | 'danger';
 
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-gradient-to-r from-accent to-accent-violet text-white shadow-glow hover:brightness-110 disabled:opacity-50',
+  primary: 'bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50',
   ghost: 'border border-white/10 bg-white/5 text-gray-200 hover:bg-white/10 disabled:opacity-50',
   danger: 'border border-danger/30 bg-danger/10 text-red-300 hover:bg-danger/20 disabled:opacity-50',
 };
@@ -18,7 +17,7 @@ export function Button({
   return (
     <button
       className={clsx(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition',
+        'inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition',
         variants[variant],
         className,
       )}

@@ -51,7 +51,7 @@ export function Timeline({ projects, milestones }: { projects: ProjectDTO[]; mil
   const months = monthStarts(layout.start, layout.end);
 
   if (projects.length === 0) {
-    return <p className="py-10 text-center text-sm text-gray-500">Nenhum projeto para exibir.</p>;
+    return <p className="py-12 text-center text-sm text-gray-400">Nenhum projeto para exibir.</p>;
   }
 
   return (
@@ -63,7 +63,7 @@ export function Timeline({ projects, milestones }: { projects: ProjectDTO[]; mil
             {months.map((month) => (
               <span
                 key={month}
-                className="absolute top-1 border-l border-white/10 pl-2 text-xs text-gray-500"
+                className="absolute top-1 border-l border-white/10 pl-2 text-xs text-gray-400"
                 style={{ left: `${Math.max(pct(month), 0)}%` }}
               >
                 {monthShort(month.slice(0, 7))}
@@ -84,7 +84,7 @@ export function Timeline({ projects, milestones }: { projects: ProjectDTO[]; mil
             <div key={project.id} className="flex border-b border-white/5">
               <Link
                 href={`/projetos/${project.id}`}
-                className="sticky left-0 z-10 flex w-[200px] shrink-0 items-center gap-2.5 bg-[#0d0f17] pr-3 text-sm text-gray-200 hover:text-white"
+                className="sticky left-0 z-10 flex w-[200px] shrink-0 items-center gap-3 bg-[#0d0f17] pr-3 text-sm text-gray-200 hover:text-white"
               >
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -112,7 +112,7 @@ export function Timeline({ projects, milestones }: { projects: ProjectDTO[]; mil
                     />
                   </div>
                 ) : (
-                  <p className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-600">
+                  <p className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500">
                     Sem datas definidas
                   </p>
                 )}

@@ -111,7 +111,7 @@ export function FuelForm({
             />
           </Field>
         </div>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-400">
           Com litros e km informados, o consumo médio (km/l) e o preço por litro são calculados na Visão
           Geral.
         </p>

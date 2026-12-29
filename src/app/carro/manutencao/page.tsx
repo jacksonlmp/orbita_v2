@@ -81,18 +81,18 @@ export default function ManutencaoPage() {
 
         <div className="flex justify-end">
           <Button variant="primary" onClick={() => openForm(null)}>
-            <Plus size={17} /> Nova manutenção
+            <Plus size={16} /> Nova manutenção
           </Button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile icon={<Wrench size={22} />} label="Gasto no mês" value={formatBRL(monthTotal)} />
-          <StatTile icon={<Wrench size={22} />} label="Gasto no ano" value={formatBRL(yearTotal)} />
-          <StatTile icon={<Wrench size={22} />} label="Gasto total" value={formatBRL(total)} />
-          <StatTile icon={<Wrench size={22} />} label="Registros" value={String(items?.length ?? 0)} />
+          <StatTile icon={<Wrench size={20} />} label="Gasto no mês" value={formatBRL(monthTotal)} />
+          <StatTile icon={<Wrench size={20} />} label="Gasto no ano" value={formatBRL(yearTotal)} />
+          <StatTile icon={<Wrench size={20} />} label="Gasto total" value={formatBRL(total)} />
+          <StatTile icon={<Wrench size={20} />} label="Registros" value={String(items?.length ?? 0)} />
         </div>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <div className="mb-4 flex justify-end">
             <Segmented
               value={scope}
@@ -104,7 +104,7 @@ export default function ManutencaoPage() {
             />
           </div>
           {items && sorted.length === 0 ? (
-            <p className="py-10 text-center text-gray-500">
+            <p className="py-12 text-center text-gray-400">
               {scope === 'month'
                 ? `Nenhuma manutenção em ${monthLong(month)}.`
                 : 'Nenhuma manutenção registrada ainda.'}
@@ -128,7 +128,7 @@ export default function ManutencaoPage() {
                       <td className="py-3 pr-4">
                         <p className="font-medium text-gray-100">{item.title}</p>
                         {item.description && (
-                          <p className="mt-0.5 line-clamp-2 max-w-xl text-gray-400">{item.description}</p>
+                          <p className="mt-1 line-clamp-2 max-w-xl text-gray-400">{item.description}</p>
                         )}
                       </td>
                       <td className="py-3 pr-4 text-right tabular-nums text-gray-300">
@@ -138,12 +138,12 @@ export default function ManutencaoPage() {
                         {formatBRL(item.amountCents)}
                       </td>
                       <td className="py-2 text-right">
-                        <div className="flex justify-end gap-0.5">
+                        <div className="flex justify-end gap-1">
                           <IconButton aria-label={`Editar ${item.title}`} onClick={() => openForm(item)}>
-                            <Pencil size={15} />
+                            <Pencil size={16} />
                           </IconButton>
                           <IconButton aria-label={`Excluir ${item.title}`} onClick={() => setDeleting(item)}>
-                            <Trash2 size={15} />
+                            <Trash2 size={16} />
                           </IconButton>
                         </div>
                       </td>

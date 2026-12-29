@@ -16,15 +16,12 @@ function Status({ entry }: { entry: EntryDTO }) {
 
 function Progress({ entry }: { entry: EntryDTO }) {
   if (!entry.installmentTotal || !entry.installmentNumber)
-    return <span className="text-xs text-gray-600">—</span>;
+    return <span className="text-xs text-gray-500">—</span>;
   const pct = (entry.installmentNumber / entry.installmentTotal) * 100;
   return (
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs text-gray-400">
         {entry.installmentNumber}/{entry.installmentTotal}
@@ -36,7 +33,7 @@ function Progress({ entry }: { entry: EntryDTO }) {
 export function RecentEntries({ entries }: { entries: EntryDTO[] | undefined }) {
   const rows = entries?.slice(0, 6);
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Lançamentos do mês"
         action={
@@ -48,7 +45,7 @@ export function RecentEntries({ entries }: { entries: EntryDTO[] | undefined }) 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead>
-            <tr className="text-xs text-gray-500">
+            <tr className="text-xs text-gray-400">
               <th className="pb-2 font-medium">Lançamento</th>
               <th className="pb-2 font-medium">Status</th>
               <th className="pb-2 font-medium">Parcelas</th>
@@ -59,7 +56,7 @@ export function RecentEntries({ entries }: { entries: EntryDTO[] | undefined }) 
           <tbody className="divide-y divide-white/5">
             {rows?.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-gray-500">
+                <td colSpan={5} className="py-8 text-center text-gray-400">
                   Nenhum lançamento neste mês.
                 </td>
               </tr>

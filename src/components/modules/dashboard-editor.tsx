@@ -71,7 +71,7 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
   };
 
   return (
-    <GlassCard className="space-y-5 p-5">
+    <GlassCard className="space-y-4 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="card-title text-lg font-semibold text-white">Personalizar Dashboard</h2>
@@ -81,7 +81,7 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => setDraft(DEFAULT_LAYOUT)}>
-            <RotateCcw size={15} /> Restaurar padrão
+            <RotateCcw size={16} /> Restaurar padrão
           </Button>
           <Button variant="primary" disabled={!changed || save.isPending} onClick={() => save.mutate(draft)}>
             Salvar dashboard
@@ -101,7 +101,7 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
             onChange={(event) => editBanner({ title: event.target.value })}
           />
         </Field>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-300">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-300">
           {(
             [
               ['showGreeting', 'Saudação com meu nome'],
@@ -133,7 +133,7 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
               </option>
             ))}
           </select>
-          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm text-gray-200 hover:bg-white/10">
+          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 text-sm text-gray-200 hover:bg-white/10">
             <ImagePlus size={16} /> {banner.image ? 'Trocar imagem' : 'Usar uma imagem de fundo'}
             <input
               type="file"
@@ -172,11 +172,11 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
                 }}
                 onDragEnd={() => setDragging(null)}
                 className={clsx(
-                  'flex cursor-grab flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3',
+                  'flex cursor-grab flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3',
                   dragging === widget.id && 'opacity-50',
                 )}
               >
-                <GripVertical size={16} className="text-gray-500" />
+                <GripVertical size={16} className="text-gray-400" />
                 <label className="flex min-w-[180px] flex-1 items-center gap-2 text-sm font-bold text-gray-100">
                   <input
                     type="checkbox"
@@ -206,14 +206,14 @@ export function DashboardEditor({ modules }: { modules: ModuleDTO[] }) {
                   disabled={index === 0}
                   onClick={() => move(widget.id, index - 1)}
                 >
-                  <ArrowUp size={15} />
+                  <ArrowUp size={16} />
                 </IconButton>
                 <IconButton
                   aria-label={`Descer ${info.name}`}
                   disabled={index === widgets.length - 1}
                   onClick={() => move(widget.id, index + 1)}
                 >
-                  <ArrowDown size={15} />
+                  <ArrowDown size={16} />
                 </IconButton>
               </li>
             );

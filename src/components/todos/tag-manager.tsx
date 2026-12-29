@@ -42,14 +42,14 @@ export function TagManager({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <Modal open={open} onClose={onClose} title="Etiquetas">
-      <div className="space-y-5">
+      <div className="space-y-4">
         <ul className="space-y-2">
-          {tags?.length === 0 && <li className="text-sm text-gray-500">Nenhuma etiqueta criada.</li>}
+          {tags?.length === 0 && <li className="text-sm text-gray-400">Nenhuma etiqueta criada.</li>}
           {tags?.map((tag) => (
             <li key={tag.id} className="flex items-center justify-between">
               <TagChip tag={tag} />
               <IconButton aria-label={`Excluir ${tag.name}`} onClick={() => remove.mutate(tag.id)}>
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </IconButton>
             </li>
           ))}
@@ -81,7 +81,7 @@ export function TagManager({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
           <FormError message={error} />
           <div className="flex justify-between gap-2">
-            <p className="self-center text-xs text-gray-500">Excluir uma etiqueta só a remove das tarefas.</p>
+            <p className="self-center text-xs text-gray-400">Excluir uma etiqueta só a remove das tarefas.</p>
             <Button type="submit" variant="primary" disabled={create.isPending}>
               Adicionar
             </Button>

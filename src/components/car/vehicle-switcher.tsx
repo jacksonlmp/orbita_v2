@@ -50,12 +50,12 @@ export function VehicleSwitcher() {
             <span className="block text-base font-semibold text-white">{current.name}</span>
           </span>
           <span className="ml-2 flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-gray-300">
-            <ChevronsUpDown size={13} /> Trocar
+            <ChevronsUpDown size={12} /> Trocar
           </span>
         </button>
       ) : (
         <Button variant="primary" onClick={() => openForm(null)}>
-          <Plus size={17} /> Cadastrar veículo
+          <Plus size={16} /> Cadastrar veículo
         </Button>
       )}
 
@@ -69,7 +69,7 @@ export function VehicleSwitcher() {
                   <GlassCard
                     className={clsx(
                       'flex items-center gap-3 p-3 transition',
-                      active ? 'border-accent shadow-glow' : 'hover:bg-white/[0.07]',
+                      active ? 'border-accent' : 'hover:bg-white/[0.07]',
                     )}
                   >
                     <button
@@ -80,8 +80,8 @@ export function VehicleSwitcher() {
                           : select.mutate(vehicle.id, { onSuccess: () => setListOpen(false) })
                       }
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-accent">
-                        {active ? <Check size={18} /> : <Car size={18} />}
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-accent">
+                        {active ? <Check size={20} /> : <Car size={20} />}
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-white">{vehicle.name}</span>
@@ -90,16 +90,16 @@ export function VehicleSwitcher() {
                           {vehicle.year ? ` · ${vehicle.year}` : ''}
                           {vehicle.plate ? ` · ${vehicle.plate}` : ''}
                         </span>
-                        <span className="block truncate text-xs text-gray-500">
+                        <span className="block truncate text-xs text-gray-400">
                           {vehicle.currentKm.toLocaleString('pt-BR')} km
                         </span>
                       </span>
                     </button>
                     <IconButton aria-label={`Editar ${vehicle.name}`} onClick={() => openForm(vehicle)}>
-                      <Pencil size={15} />
+                      <Pencil size={16} />
                     </IconButton>
                     <IconButton aria-label={`Excluir ${vehicle.name}`} onClick={() => setDeleting(vehicle)}>
-                      <Trash2 size={15} />
+                      <Trash2 size={16} />
                     </IconButton>
                   </GlassCard>
                 </li>
@@ -107,7 +107,7 @@ export function VehicleSwitcher() {
             })}
           </ul>
           <Button onClick={() => openForm(null)} className="w-full">
-            <Plus size={17} /> Adicionar veículo
+            <Plus size={16} /> Adicionar veículo
           </Button>
         </div>
       </Modal>

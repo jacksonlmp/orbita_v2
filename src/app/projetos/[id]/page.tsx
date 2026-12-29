@@ -68,9 +68,9 @@ function ProjectPage() {
       <div>
         <Link
           href="/projetos"
-          className="mb-2 inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white"
+          className="mb-2 inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white"
         >
-          <ArrowLeft size={14} /> Projetos
+          <ArrowLeft size={16} /> Projetos
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -80,10 +80,10 @@ function ProjectPage() {
           </div>
           <div className="flex gap-2">
             <Button onClick={() => setEditing(true)}>
-              <Pencil size={15} /> Editar
+              <Pencil size={16} /> Editar
             </Button>
             <Button variant="danger" onClick={() => setConfirm(true)}>
-              <Trash2 size={15} /> Excluir
+              <Trash2 size={16} /> Excluir
             </Button>
           </div>
         </div>
@@ -96,7 +96,7 @@ function ProjectPage() {
             type="button"
             onClick={() => setTab(item.key)}
             className={clsx(
-              '-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition',
+              '-mb-px border-b-2 px-4 py-3 text-sm font-medium transition',
               tab === item.key
                 ? 'border-accent text-white'
                 : 'border-transparent text-gray-400 hover:text-gray-200',
@@ -109,7 +109,7 @@ function ProjectPage() {
 
       {tab === 'resumo' && (
         <div className="grid gap-4 xl:grid-cols-3">
-          <GlassCard className="space-y-5 p-5 xl:col-span-2">
+          <GlassCard className="space-y-4 p-4 xl:col-span-2">
             <div>
               <h2 className="mb-2 text-sm font-semibold text-gray-100">Sobre o projeto</h2>
               <p className="whitespace-pre-wrap text-base text-gray-300">
@@ -117,7 +117,7 @@ function ProjectPage() {
               </p>
             </div>
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-sm text-gray-400">
+              <div className="mb-2 flex items-center justify-between text-sm text-gray-400">
                 <span>Progresso</span>
                 <span className="font-medium text-gray-100">{Math.round(project.progress * 100)}%</span>
               </div>
@@ -131,8 +131,8 @@ function ProjectPage() {
                 ['Marcos', `${project.doneMilestoneCount}/${project.milestoneCount}`],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-xs text-gray-500">{label}</dt>
-                  <dd className="mt-0.5 text-xl font-bold text-white">{value}</dd>
+                  <dt className="text-xs text-gray-400">{label}</dt>
+                  <dd className="mt-1 text-xl font-bold text-white">{value}</dd>
                 </div>
               ))}
             </dl>

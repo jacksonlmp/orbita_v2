@@ -84,12 +84,12 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
         <div className="space-y-3">
           <ul className="space-y-2">
             {items?.length === 0 && (
-              <li className="py-6 text-center text-sm text-gray-500">Nenhuma recorrência cadastrada.</li>
+              <li className="py-6 text-center text-sm text-gray-400">Nenhuma recorrência cadastrada.</li>
             )}
             {items?.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
                       {item.type === 'INCOME' ? 'Receita' : 'Despesa'}
                     </Badge>
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     Todo dia {item.dayOfMonth} · desde {monthLong(item.startMonth)}
                     {item.endMonth ? ` · até ${monthLong(item.endMonth)}` : ''}
                   </p>
@@ -109,7 +109,7 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
                   title="Editar"
                   onClick={() => openForm(item)}
                 >
-                  <Pencil size={15} />
+                  <Pencil size={16} />
                 </IconButton>
                 <IconButton
                   aria-label={`Encerrar ${item.description}`}
@@ -119,7 +119,7 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
                     end.mutate(item.id)
                   }
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={16} />
                 </IconButton>
               </li>
             ))}
@@ -202,7 +202,7 @@ export function RecurringManager({ open, onClose }: { open: boolean; onClose: ()
             </Field>
           </div>
           {editing && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-400">
               Alterações valem para os lançamentos em aberto deste mês em diante. Os já pagos não mudam.
             </p>
           )}

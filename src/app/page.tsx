@@ -103,8 +103,7 @@ export default function DashboardPage() {
       <StatCard
         label="Saldo consolidado"
         value={summary ? formatBRL(summary.balanceCents) : '—'}
-        icon={<Wallet size={20} className="text-emerald-300" />}
-        tint="bg-emerald-500/15"
+        icon={<Wallet size={20} />}
         trend={summary?.balanceChangePct}
         trendLabel={
           summary?.balanceChangePct == null
@@ -119,8 +118,7 @@ export default function DashboardPage() {
       <StatCard
         label="Receitas do mês"
         value={summary ? formatBRL(summary.incomeCents) : '—'}
-        icon={<DollarSign size={20} className="text-blue-300" />}
-        tint="bg-blue-500/15"
+        icon={<DollarSign size={20} />}
         series={incomeSeries}
         color="#60A5FA"
       />
@@ -129,8 +127,7 @@ export default function DashboardPage() {
       <StatCard
         label="Gastos do mês"
         value={summary ? formatBRL(summary.expenseCents) : '—'}
-        icon={<TrendingDown size={20} className="text-violet-300" />}
-        tint="bg-violet-500/15"
+        icon={<TrendingDown size={20} />}
         series={expenseSeries}
         color="#A78BFA"
       />
@@ -139,8 +136,7 @@ export default function DashboardPage() {
       <StatCard
         label="A vencer no mês"
         value={summary ? formatBRL(summary.pendingExpenseCents) : '—'}
-        icon={<CalendarClock size={20} className="text-amber-300" />}
-        tint="bg-amber-500/15"
+        icon={<CalendarClock size={20} />}
         trendLabel={summary ? `${summary.pendingCount} pendente(s)` : undefined}
       />
     ),

@@ -13,7 +13,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
     <div>
       <p className="text-xs text-gray-400">{label}</p>
       <p className="mt-1 text-lg font-bold text-white">{value}</p>
-      {hint && <p className="text-xs text-gray-500">{hint}</p>}
+      {hint && <p className="text-xs text-gray-400">{hint}</p>}
     </div>
   );
 }
@@ -23,7 +23,7 @@ export function CarSummary({ data }: { data: CarOverviewDTO | undefined }) {
   const financing = data?.financing ?? null;
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Carro"
         subtitle="Veículo selecionado"
@@ -34,12 +34,12 @@ export function CarSummary({ data }: { data: CarOverviewDTO | undefined }) {
         }
       />
       {!vehicle ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhum veículo cadastrado.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhum veículo cadastrado.</p>
       ) : (
-        <div className="grid items-start gap-x-8 gap-y-5 md:grid-cols-2 xl:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div className="grid items-start gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-[1.3fr_repeat(4,1fr)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent/30 to-accent-violet/30 text-white">
-              <Car size={22} />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white">
+              <Car size={20} />
             </div>
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold text-white">{vehicle.name}</p>
@@ -47,7 +47,7 @@ export function CarSummary({ data }: { data: CarOverviewDTO | undefined }) {
                 {vehicle.brand} {vehicle.model}
                 {vehicle.year ? ` · ${vehicle.year}` : ''}
               </p>
-              {vehicle.plate && <p className="text-xs tracking-widest text-gray-500">{vehicle.plate}</p>}
+              {vehicle.plate && <p className="text-xs tracking-widest text-gray-400">{vehicle.plate}</p>}
             </div>
           </div>
           <Stat label="Km rodados" value={`${vehicle.currentKm.toLocaleString('pt-BR')} km`} />

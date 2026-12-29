@@ -136,7 +136,7 @@ export function EntryForm({ open, onClose, month, entry, defaultType = 'EXPENSE'
           {type === 'INCOME' ? 'Já recebido' : 'Já pago'}
         </label>
         {entry?.recurringId && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             Alterações valem apenas para este mês. Edite a recorrência para mudar os próximos.
           </p>
         )}

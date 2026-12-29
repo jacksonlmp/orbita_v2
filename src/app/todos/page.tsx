@@ -56,9 +56,9 @@ export default function HojePage() {
       />
 
       <GlassCard className="mx-auto max-w-4xl p-6">
-        <p className="text-sm text-gray-500">{longDay(today)}</p>
+        <p className="text-sm text-gray-400">{longDay(today)}</p>
         <p className="mt-1 flex items-center gap-2 text-base text-gray-300">
-          <CheckCircle2 size={17} className="text-gray-400" /> {count} {count === 1 ? 'tarefa' : 'tarefas'}
+          <CheckCircle2 size={16} className="text-gray-400" /> {count} {count === 1 ? 'tarefa' : 'tarefas'}
         </p>
 
         <div className="mt-4">
@@ -78,7 +78,7 @@ export default function HojePage() {
           {renderRows(pending)}
 
           {data && count === 0 && !adding && (
-            <p className="py-10 text-center text-gray-500">Nada para hoje. Aproveite o dia! 🎉</p>
+            <p className="py-12 text-center text-gray-400">Nada para hoje. Aproveite o dia! 🎉</p>
           )}
 
           <div className="mt-4">
@@ -89,7 +89,7 @@ export default function HojePage() {
                 onClick={() => setAdding(true)}
                 className="flex items-center gap-2 rounded-lg px-1 py-2 text-base text-gray-400 transition hover:text-white"
               >
-                <Plus size={18} className="text-red-400" /> Adicionar tarefa
+                <Plus size={20} className="text-red-400" /> Adicionar tarefa
               </button>
             )}
           </div>

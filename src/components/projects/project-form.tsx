@@ -85,7 +85,7 @@ export function ProjectForm({
         </Field>
         <Field label="Descrição">
           <textarea
-            className="field min-h-[88px] py-2.5"
+            className="field min-h-[88px] py-3"
             value={form.description ?? ''}
             maxLength={4000}
             onChange={(event) => setForm({ ...form, description: event.target.value || null })}

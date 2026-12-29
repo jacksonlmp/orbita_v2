@@ -14,14 +14,14 @@ export default function CronogramaPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Projetos" subtitle="Cronograma" />
-      <GlassCard className="bg-[#0d0f17]/80 p-5">
+      <GlassCard className="bg-[#0d0f17]/80 p-4">
         <CardHeader title="Linha do tempo" subtitle="Barras mostram início e prazo; losangos são marcos" />
         {projects ? (
           <div className="relative">
             <Timeline projects={visible} milestones={milestones ?? []} />
           </div>
         ) : (
-          <div className="h-40 animate-pulse rounded-xl bg-white/[0.03]" />
+          <div className="h-40 animate-pulse rounded-lg bg-white/[0.03]" />
         )}
       </GlassCard>
       <MilestonesPanel />

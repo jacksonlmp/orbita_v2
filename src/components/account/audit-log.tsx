@@ -26,7 +26,7 @@ export function AuditLog() {
       {data && data.items.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wider text-gray-500">
+            <thead className="text-xs uppercase tracking-wider text-gray-400">
               <tr>
                 <th className="py-2 pr-4 font-semibold">Quando</th>
                 <th className="py-2 pr-4 font-semibold">Ação</th>
@@ -37,12 +37,12 @@ export function AuditLog() {
             <tbody className="divide-y divide-white/5">
               {data.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="whitespace-nowrap py-2.5 pr-4 text-gray-400">
+                  <td className="whitespace-nowrap py-3 pr-4 text-gray-400">
                     {formatter.format(new Date(item.createdAt))}
                   </td>
-                  <td className="py-2.5 pr-4 text-gray-100">{item.action}</td>
-                  <td className="py-2.5 pr-4 text-gray-300">{item.detail ?? '—'}</td>
-                  <td className="py-2.5 text-gray-500" title={item.userAgent ?? undefined}>
+                  <td className="py-3 pr-4 text-gray-100">{item.action}</td>
+                  <td className="py-3 pr-4 text-gray-300">{item.detail ?? '—'}</td>
+                  <td className="py-3 text-gray-400" title={item.userAgent ?? undefined}>
                     {item.ip ?? '—'}
                   </td>
                 </tr>

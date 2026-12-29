@@ -57,12 +57,12 @@ function NodePanel({
     <GlassCard className="absolute right-3 top-3 z-10 flex max-h-[calc(100%-1.5rem)] w-80 flex-col gap-3 overflow-y-auto bg-[#10131c]/95 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
             {TYPE_LABEL[node.type]}
           </p>
-          <h3 className="mt-0.5 break-words text-lg font-semibold text-white">{node.label}</h3>
+          <h3 className="mt-1 break-words text-lg font-semibold text-white">{node.label}</h3>
           {project && node.type !== 'project' && (
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-400">
+            <p className="mt-1 flex items-center gap-2 text-xs text-gray-400">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: project.color }} />
               {project.name}
             </p>
@@ -78,11 +78,11 @@ function NodePanel({
           <p className="text-sm text-gray-400">
             {note ? snippetOf(note.content, 220) || 'Nota vazia' : 'Carregando…'}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             {note ? `${note.backlinks.length} referência(s) · ${note.outgoing.length} link(s) de saída` : ''}
           </p>
           <Button variant="primary" onClick={() => onOpenNote(node.refId)}>
-            Abrir nota <ArrowRight size={15} />
+            Abrir nota <ArrowRight size={16} />
           </Button>
         </>
       )}
@@ -125,16 +125,16 @@ function NodePanel({
       )}
       {node.type === 'card' && node.projectId && (
         <Button variant="primary" onClick={() => router.push(`/projetos/${node.projectId}?tab=quadros`)}>
-          Abrir quadro <ArrowRight size={15} />
+          Abrir quadro <ArrowRight size={16} />
         </Button>
       )}
 
       {neighbors.length > 0 && (
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
             Conexões · {neighbors.length}
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {neighbors.slice(0, 24).map((neighbor) => (
               <button
                 key={neighbor.id}
@@ -216,9 +216,9 @@ export function GraphView({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <form onSubmit={submitSearch} className="relative w-64">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            className="field h-10 pl-9 text-sm"
+            className="field h-10 pl-8 text-sm"
             placeholder="Buscar no grafo"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -247,7 +247,7 @@ export function GraphView({
           />
           Mostrar cartões
         </label>
-        <p className="ml-auto text-xs text-gray-500">
+        <p className="ml-auto text-xs text-gray-400">
           {counts.notes} nota(s) · {counts.links} conexão(ões) · clique para ver, duplo clique para abrir
         </p>
       </div>
@@ -258,7 +258,7 @@ export function GraphView({
         {data && graph.nodes.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <p className="text-gray-300">Ainda não há nada para mostrar.</p>
-            <p className="max-w-sm text-sm text-gray-500">
+            <p className="max-w-sm text-sm text-gray-400">
               Crie notas e ligue-as com <code className="rounded bg-white/10 px-1">[[Título]]</code>.
             </p>
           </div>
@@ -286,7 +286,7 @@ export function GraphView({
           />
         )}
         {!selected && graph.nodes.length > 0 && (
-          <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 text-xs text-gray-500">
+          <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 text-xs text-gray-400">
             <Crosshair size={12} /> Arraste os nós, use a roda do mouse para aproximar
           </div>
         )}

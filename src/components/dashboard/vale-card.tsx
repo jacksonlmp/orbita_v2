@@ -9,7 +9,7 @@ export function ValeCard({ vale }: { vale: ValeSummaryDTO | undefined }) {
   const pct = vale ? Math.min(100, Math.round((vale.spentCents / base) * 100)) : 0;
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Vale"
         subtitle="Saldo do mês"
@@ -41,10 +41,7 @@ export function ValeCard({ vale }: { vale: ValeSummaryDTO | undefined }) {
         </div>
       </div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
       {vale && vale.credits.length === 0 && (
         <p className="mt-3 text-sm text-gray-400">Vale do mês ainda não lançado.</p>

@@ -21,7 +21,7 @@ export function FuelSummary({ month, data }: { month: string; data: FuelMonthDTO
   const priceBase = withLiters.reduce((sum, entry) => sum + entry.amountCents, 0);
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Gasolina"
         subtitle={`Resumo de ${monthLong(month)}`}
@@ -35,9 +35,9 @@ export function FuelSummary({ month, data }: { month: string; data: FuelMonthDTO
         }
       />
       {data && entries.length === 0 ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhum abastecimento neste mês.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhum abastecimento neste mês.</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[1fr_1.6fr]">
+        <div className="grid gap-x-12 gap-y-4 md:grid-cols-[1fr_1.6fr]">
           <div className="grid grid-cols-2 gap-4">
             <Stat label="Gasto no mês" value={formatBRL(data?.totalCents ?? 0)} />
             <Stat
@@ -57,7 +57,7 @@ export function FuelSummary({ month, data }: { month: string; data: FuelMonthDTO
               <li key={entry.id} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-gray-100">{formatDateBR(entry.date)}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     {entry.liters != null
                       ? `${entry.liters.toLocaleString('pt-BR')} L`
                       : 'Litros não informados'}
