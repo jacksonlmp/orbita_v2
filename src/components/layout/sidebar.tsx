@@ -1,13 +1,14 @@
 'use client';
 
 import clsx from 'clsx';
-import { LayoutDashboard, LayoutGrid, Loader2, Orbit } from 'lucide-react';
+import { LayoutDashboard, LayoutGrid, Loader2 } from 'lucide-react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useModules } from '@/hooks/finance';
 import { ModuleIcon } from '@/components/ui/module-icon';
 import { useUser } from '@/hooks/account';
 import { initials } from '@/lib/profile';
+import { Logo } from '@/components/brand/logo';
 
 function NavIcon({ icon }: { icon: React.ReactNode }) {
   const { pending } = useLinkStatus();
@@ -50,12 +51,10 @@ export function Sidebar() {
   const enabled = modules?.filter((module) => module.enabled) ?? [];
 
   return (
-    <aside className="glass sticky top-4 flex h-[calc(100vh-2rem)] w-[76px] shrink-0 flex-col p-3 lg:w-64">
-      <div className="mb-6 flex items-center gap-3 px-1 pt-1">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent-violet shadow-glow">
-          <Orbit size={20} className="text-white" />
-        </div>
-        <span className="hidden text-lg font-bold tracking-tight text-white lg:inline">Orbita</span>
+    <aside className="glass sticky top-4 flex h-[calc(100vh-2rem)] w-[76px] shrink-0 flex-col p-3 lg:w-fit lg:min-w-52">
+      <div className="mb-6 flex shrink-0 justify-center pt-1">
+        <Logo variant="symbol" className="h-11 w-11 lg:hidden" />
+        <Logo className="hidden h-12 w-auto lg:block" />
       </div>
 
       <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -113,7 +112,7 @@ export function Sidebar() {
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-violet text-sm font-semibold text-white">
           {initials(name)}
         </div>
-        <div className="hidden min-w-0 leading-tight lg:block">
+        <div className="hidden min-w-0 max-w-36 leading-tight lg:block">
           <p className="truncate text-sm font-medium text-gray-100">{name}</p>
           <p className="text-xs text-gray-500">Minha conta</p>
         </div>
