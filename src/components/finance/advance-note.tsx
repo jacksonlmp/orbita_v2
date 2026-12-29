@@ -6,7 +6,7 @@ export function AdvanceNote({ entry }: { entry: EntryDTO }) {
   const message = advanceMessage(entry.originalAmountCents, entry.amountCents);
   if (!message) return null;
   return (
-    <p className="mt-0.5 text-xs text-emerald-300">
+    <p className="mt-1 text-xs text-emerald-300">
       Valor marcado: {formatBRL(entry.originalAmountCents!)}. {message}
     </p>
   );

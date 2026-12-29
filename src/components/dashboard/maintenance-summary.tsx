@@ -22,7 +22,7 @@ export function MaintenanceSummary({ items }: { items: MaintenanceDTO[] | undefi
     list.filter(filter).reduce((total, item) => total + item.amountCents, 0);
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Manutenção"
         subtitle="Resumo do veículo selecionado"
@@ -36,9 +36,9 @@ export function MaintenanceSummary({ items }: { items: MaintenanceDTO[] | undefi
         }
       />
       {items && list.length === 0 ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhuma manutenção registrada.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhuma manutenção registrada.</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[1fr_1.6fr]">
+        <div className="grid gap-x-12 gap-y-4 md:grid-cols-[1fr_1.6fr]">
           <div className="grid grid-cols-2 gap-4">
             <Stat label="Gasto no mês" value={formatBRL(sum((item) => item.date.startsWith(month)))} />
             <Stat label="Gasto no ano" value={formatBRL(sum((item) => item.date.startsWith(year)))} />
@@ -50,7 +50,7 @@ export function MaintenanceSummary({ items }: { items: MaintenanceDTO[] | undefi
               <li key={item.id} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-gray-100">{item.title}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     {formatDateBR(item.date)}
                     {item.km != null ? ` · ${item.km.toLocaleString('pt-BR')} km` : ''}
                   </p>

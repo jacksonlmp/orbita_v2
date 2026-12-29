@@ -55,7 +55,7 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
   const entry = invoice?.entry;
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <IconButton
@@ -86,22 +86,22 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
           )}
         </div>
         <Button variant="primary" onClick={() => setBuying(true)}>
-          <Plus size={17} /> Nova compra
+          <Plus size={16} /> Nova compra
         </Button>
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
           <p className="text-sm text-gray-400">Valor da fatura</p>
           <p className="mt-1 text-2xl font-bold text-white">{formatBRL(invoice?.totalCents ?? 0)}</p>
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
           <p className="text-sm text-gray-400">Vencimento</p>
           <p className="mt-1 text-2xl font-bold text-white">
             {invoice ? formatDateBR(invoice.dueDate) : '—'}
           </p>
         </div>
-        <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-white/[0.03] p-4">
           <p className="text-sm text-gray-400">Situação</p>
           {entry ? (
             <div className="mt-1 flex items-center justify-between gap-2">
@@ -109,19 +109,19 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
                 {entry.paid ? 'Paga' : entry.overdue ? 'Vencida' : 'Em aberto'}
               </Badge>
               <Button onClick={() => togglePaid.mutate(!entry.paid)} disabled={togglePaid.isPending}>
-                {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                 {entry.paid ? 'Reabrir' : 'Marcar como paga'}
               </Button>
             </div>
           ) : (
-            <p className="mt-1 text-gray-500">Sem compras</p>
+            <p className="mt-1 text-gray-400">Sem compras</p>
           )}
         </div>
       </div>
 
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="text-xs text-gray-500">
+          <tr className="text-xs text-gray-400">
             <SortHeader label="Data" sortKey="date" sort={sort} onSort={toggle} />
             <SortHeader label="Descrição" sortKey="description" sort={sort} onSort={toggle} />
             <SortHeader label="Valor" sortKey="amount" sort={sort} onSort={toggle} align="right" />
@@ -131,7 +131,7 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
         <tbody className="divide-y divide-white/5">
           {invoice?.purchases.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-8 text-center text-gray-500">
+              <td colSpan={4} className="py-8 text-center text-gray-400">
                 Nenhuma compra nesta fatura.
               </td>
             </tr>
@@ -154,7 +154,7 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
               </td>
               <td className="py-3 text-right">
                 <IconButton aria-label="Excluir compra" onClick={() => setDeleting(purchase)}>
-                  <Trash2 size={15} />
+                  <Trash2 size={16} />
                 </IconButton>
               </td>
             </tr>

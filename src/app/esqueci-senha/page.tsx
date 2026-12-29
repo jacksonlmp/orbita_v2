@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
       }
     >
       {sent ? (
-        <p role="status" className="rounded-xl border border-ok/30 bg-ok/10 p-4 text-sm text-green-200">
+        <p role="status" className="rounded-lg border border-ok/30 bg-ok/10 p-4 text-sm text-green-200">
           Se existir uma conta com esse e-mail, o link chegará em instantes. Ele vale por 30 minutos.
         </p>
       ) : (

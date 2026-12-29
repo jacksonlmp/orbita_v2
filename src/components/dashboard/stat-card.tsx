@@ -33,7 +33,6 @@ export function StatCard({
   label,
   value,
   icon,
-  tint,
   trend,
   trendLabel,
   series,
@@ -42,7 +41,6 @@ export function StatCard({
   label: string;
   value: string;
   icon: React.ReactNode;
-  tint: string;
   trend?: number | null;
   trendLabel?: string;
   series?: number[];
@@ -50,18 +48,16 @@ export function StatCard({
 }) {
   return (
     <GlassCard className="flex items-center gap-4 p-4">
-      <div className={clsx('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', tint)}>
-        {icon}
-      </div>
+      <div className="shrink-0 self-start text-gray-400">{icon}</div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-gray-200">{label}</p>
+        <p className="text-sm text-gray-300">{label}</p>
         <p className="mt-1 truncate text-xl font-bold tracking-tight text-white">{value}</p>
         {trendLabel && (
           <p
             className={clsx(
               'mt-1 flex items-center gap-1 text-xs',
               trend === undefined || trend === null
-                ? 'text-gray-500'
+                ? 'text-gray-400'
                 : trend >= 0
                   ? 'text-green-400'
                   : 'text-red-400',

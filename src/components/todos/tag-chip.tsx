@@ -18,7 +18,7 @@ export function TagChip({
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       className={clsx(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide transition',
+        'inline-flex items-center gap-2 whitespace-nowrap rounded-md border px-2 py-1 text-xs font-semibold tracking-wide transition',
         onClick && 'cursor-pointer hover:brightness-125',
         className,
       )}

@@ -14,7 +14,7 @@ import { PriorityPicker, RepeatPicker, TagPicker } from './pickers';
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-white/10 py-3.5 last:border-b-0">
+    <div className="border-b border-white/10 py-4 last:border-b-0">
       <p className="mb-2 text-sm font-semibold text-gray-300">{label}</p>
       {children}
     </div>
@@ -99,7 +99,7 @@ export function TaskModal({
                 />
               </div>
               <input
-                className="w-full bg-transparent text-2xl font-bold text-white outline-none placeholder:text-gray-600"
+                className="w-full bg-transparent text-2xl font-bold text-white outline-none placeholder:text-gray-500"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder="Nome da tarefa"
@@ -130,7 +130,7 @@ export function TaskModal({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-black/20 px-4">
+          <div className="rounded-lg border border-white/10 bg-black/20 px-4">
             <Section label={repeatDays.length > 0 ? 'Data (início)' : 'Data'}>
               <input
                 type="date"

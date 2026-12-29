@@ -107,7 +107,7 @@ export function CardModal({
           </Field>
           <Field label="Descrição">
             <textarea
-              className="field min-h-[110px] py-2.5"
+              className="field min-h-[110px] py-3"
               value={draft.description}
               maxLength={4000}
               onChange={(event) => setDraft({ ...draft, description: event.target.value })}
@@ -165,7 +165,7 @@ export function CardModal({
                 <Link
                   href={`/projetos/brainstorming?note=${draft.noteId}`}
                   title="Abrir nota"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-300 hover:bg-white/10"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 hover:bg-white/10"
                 >
                   <ExternalLink size={16} />
                 </Link>
@@ -175,7 +175,7 @@ export function CardModal({
           <FormError message={error} />
           <div className="flex items-center justify-between gap-2">
             <Button type="button" variant="danger" onClick={() => setConfirm(true)}>
-              <Trash2 size={15} /> Excluir
+              <Trash2 size={16} /> Excluir
             </Button>
             <div className="flex gap-2">
               <Button type="button" onClick={onClose}>

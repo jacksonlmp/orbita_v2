@@ -57,30 +57,30 @@ export default function RelatoriosFinanceiroPage() {
       {error && <p className="text-sm text-danger">{error.message}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-        <StatTile icon={<Receipt size={22} />} label="Gastos" value={money(data?.spentCents)} hint={change} />
-        <StatTile icon={<TrendingUp size={22} />} label="Receitas" value={money(data?.incomeCents)} />
+        <StatTile icon={<Receipt size={20} />} label="Gastos" value={money(data?.spentCents)} hint={change} />
+        <StatTile icon={<TrendingUp size={20} />} label="Receitas" value={money(data?.incomeCents)} />
         <StatTile
-          icon={<Wallet size={22} />}
+          icon={<Wallet size={20} />}
           label="Falta pagar"
           value={money(data?.pendingCents)}
           hint={data && `${formatBRL(data.paidCents)} já pagos`}
         />
-        <StatTile icon={<PiggyBank size={22} />} label="Guardado" value={money(data?.savedCents)} />
+        <StatTile icon={<PiggyBank size={20} />} label="Guardado" value={money(data?.savedCents)} />
       </div>
 
       {data && (
         <>
-          <GlassCard className="p-5">
+          <GlassCard className="p-4">
             <CardHeader title="Insights" subtitle={monthLong(data.month)} />
             {data.insights.length === 0 && (
-              <p className="text-sm text-gray-500">Sem dados suficientes neste mês.</p>
+              <p className="text-sm text-gray-400">Sem dados suficientes neste mês.</p>
             )}
             <ul className="grid gap-3 md:grid-cols-2">
               {data.insights.map((insight) => {
                 const { icon: Icon, color } = TONES[insight.tone];
                 return (
-                  <li key={insight.id} className="flex gap-3 rounded-xl bg-white/5 p-4">
-                    <Icon size={18} className={`mt-0.5 shrink-0 ${color}`} />
+                  <li key={insight.id} className="flex gap-3 rounded-lg bg-white/5 p-4">
+                    <Icon size={20} className={`mt-1 shrink-0 ${color}`} />
                     <div>
                       <p className="text-sm font-semibold text-white">{insight.title}</p>
                       <p className="text-sm text-gray-400">{insight.message}</p>
@@ -92,9 +92,9 @@ export default function RelatoriosFinanceiroPage() {
           </GlassCard>
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <GlassCard className="p-5">
+            <GlassCard className="p-4">
               <CardHeader title="Gastos por categoria" />
-              {data.categories.length === 0 && <p className="text-sm text-gray-500">Nenhum gasto no mês.</p>}
+              {data.categories.length === 0 && <p className="text-sm text-gray-400">Nenhum gasto no mês.</p>}
               <ul className="space-y-3">
                 {data.categories.map((category) => (
                   <li key={category.id ?? 'none'}>
@@ -102,7 +102,7 @@ export default function RelatoriosFinanceiroPage() {
                       <span className="truncate text-gray-200">{category.name}</span>
                       <span className="shrink-0 tabular-nums text-white">
                         {formatBRL(category.amountCents)}
-                        <span className="ml-2 text-gray-500">
+                        <span className="ml-2 text-gray-400">
                           {Math.round((category.amountCents / data.spentCents) * 100)}%
                         </span>
                       </span>
@@ -121,15 +121,15 @@ export default function RelatoriosFinanceiroPage() {
               </ul>
             </GlassCard>
 
-            <GlassCard className="p-5">
+            <GlassCard className="p-4">
               <CardHeader title="Maiores gastos" />
-              {data.topExpenses.length === 0 && <p className="text-sm text-gray-500">Nenhum gasto no mês.</p>}
+              {data.topExpenses.length === 0 && <p className="text-sm text-gray-400">Nenhum gasto no mês.</p>}
               <ul className="divide-y divide-white/5">
                 {data.topExpenses.map((entry) => (
                   <li key={entry.id} className="flex items-center gap-3 py-2 text-sm">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-gray-200">{entry.description}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-400">
                         {formatDateBR(entry.dueDate)} · {entry.category?.name ?? 'Sem categoria'}
                       </p>
                     </div>
@@ -142,7 +142,7 @@ export default function RelatoriosFinanceiroPage() {
             </GlassCard>
           </div>
 
-          <GlassCard className="p-5">
+          <GlassCard className="p-4">
             <CardHeader title="Últimos 6 meses" subtitle="Total de gastos por mês" />
             <TrendChart trend={data.trend} />
           </GlassCard>

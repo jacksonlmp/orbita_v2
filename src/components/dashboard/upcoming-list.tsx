@@ -14,7 +14,7 @@ function dueBadge(entry: EntryDTO) {
 
 export function UpcomingList({ entries }: { entries: EntryDTO[] | undefined }) {
   return (
-    <GlassCard className="flex flex-col p-5">
+    <GlassCard className="flex flex-col p-4">
       <CardHeader
         title="Próximos vencimentos"
         action={
@@ -25,7 +25,7 @@ export function UpcomingList({ entries }: { entries: EntryDTO[] | undefined }) {
       />
       <ul className="flex-1 space-y-3">
         {entries?.length === 0 && (
-          <li className="py-8 text-center text-sm text-gray-500">Nenhuma conta pendente.</li>
+          <li className="py-8 text-center text-sm text-gray-400">Nenhuma conta pendente.</li>
         )}
         {entries?.map((entry) => (
           <li key={entry.id} className="flex items-center gap-3">
@@ -35,8 +35,8 @@ export function UpcomingList({ entries }: { entries: EntryDTO[] | undefined }) {
             />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-gray-100">{entry.description}</p>
-              <p className="truncate text-xs text-gray-500">
-                {entry.category?.name ?? 'Sem categoria'} · {formatBRL(entry.amountCents)}
+              <p className="truncate text-xs text-gray-400">
+                {formatDayMonth(entry.dueDate)} · {formatBRL(entry.amountCents)}
               </p>
             </div>
             {dueBadge(entry)}

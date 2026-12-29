@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
       }
     >
       {done ? (
-        <p role="status" className="rounded-xl border border-ok/30 bg-ok/10 p-4 text-sm text-green-200">
+        <p role="status" className="rounded-lg border border-ok/30 bg-ok/10 p-4 text-sm text-green-200">
           Senha alterada. Entre com a nova senha.
         </p>
       ) : !token ? (

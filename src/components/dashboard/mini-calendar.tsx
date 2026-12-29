@@ -27,7 +27,7 @@ export function MiniCalendar({ month, entries }: { month: string; entries: Entry
   ];
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Calendário"
         subtitle={monthLong(month)}
@@ -39,7 +39,7 @@ export function MiniCalendar({ month, entries }: { month: string; entries: Entry
       />
       <div className="grid grid-cols-7 gap-y-1 text-center text-xs">
         {WEEKDAYS.map((weekday) => (
-          <span key={weekday} className="pb-1 text-gray-500">
+          <span key={weekday} className="pb-1 text-gray-400">
             {weekday}
           </span>
         ))}
@@ -48,19 +48,19 @@ export function MiniCalendar({ month, entries }: { month: string; entries: Entry
           const iso = `${month}-${String(day).padStart(2, '0')}`;
           const status = dueDays.get(day);
           return (
-            <span key={day} className="flex flex-col items-center gap-0.5 py-0.5">
+            <span key={day} className="flex flex-col items-center gap-1 py-1">
               <span
                 className={clsx(
                   'flex h-8 w-8 items-center justify-center rounded-full text-sm',
-                  iso === today ? 'bg-accent font-semibold text-white shadow-glow' : 'text-gray-300',
+                  iso === today ? 'bg-accent font-semibold text-white' : 'text-gray-300',
                 )}
               >
                 {day}
               </span>
               <span
                 className={clsx(
-                  'h-1 w-1 rounded-full',
-                  status === 'pending' && 'bg-warn',
+                  'h-2 w-2 rounded-full',
+                  status === 'pending' && 'border border-warn',
                   status === 'paid' && 'bg-ok',
                   !status && 'bg-transparent',
                 )}
@@ -69,12 +69,12 @@ export function MiniCalendar({ month, entries }: { month: string; entries: Entry
           );
         })}
       </div>
-      <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
-        <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-warn" /> Pendente
+      <div className="mt-3 flex items-center gap-4 text-xs text-gray-400">
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full border border-warn" /> Pendente
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-ok" /> Pago
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-ok" /> Pago
         </span>
       </div>
     </GlassCard>

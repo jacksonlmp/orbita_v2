@@ -15,11 +15,11 @@ interface TooltipProps {
 function ChartTooltip({ active, label, payload }: TooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
+    <div className="rounded-lg border border-white/10 bg-[#141824]/95 px-3 py-2 text-xs shadow-glass">
       <p className="mb-1 font-semibold text-gray-100">{label}</p>
       {payload.map((item) => (
         <p key={item.name} className="flex items-center justify-between gap-4 text-gray-300">
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
             {item.name}
           </span>
@@ -38,16 +38,16 @@ export function ActivityChart({ data, year }: { data: FlowPointDTO[]; year: numb
   }));
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Receitas × Gastos"
         subtitle={`Evolução mensal em ${year}`}
         action={
           <div className="flex items-center gap-4 text-xs text-gray-400">
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-accent" /> Receitas
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-accent-violet" /> Gastos
             </span>
           </div>
@@ -95,6 +95,7 @@ export function ActivityChart({ data, year }: { data: FlowPointDTO[]; year: numb
               dataKey="Gastos"
               stroke="#8B5CF6"
               strokeWidth={2.5}
+              strokeDasharray="6 4"
               fill="url(#fill-expense)"
             />
           </AreaChart>

@@ -84,9 +84,9 @@ export function NotesWorkspace({
           <FilePlus2 size={16} /> Nova nota
         </Button>
         <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            className="field h-10 pl-9 text-sm"
+            className="field h-10 pl-8 text-sm"
             placeholder="Buscar notas"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -115,7 +115,7 @@ export function NotesWorkspace({
                 type="button"
                 onClick={() => onSelect(note.id)}
                 className={clsx(
-                  'block w-full rounded-xl border px-3 py-2.5 text-left transition',
+                  'block w-full rounded-lg border px-3 py-3 text-left transition',
                   selectedId === note.id
                     ? 'border-accent/40 bg-accent/15'
                     : 'border-transparent hover:bg-white/5',
@@ -125,11 +125,11 @@ export function NotesWorkspace({
                   {note.pinned && <Pin size={12} className="shrink-0 text-amber-400" />}
                   <span className="truncate text-sm font-medium text-gray-100">{note.title}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-gray-500">
+                <span className="mt-1 block truncate text-xs text-gray-400">
                   {note.snippet || 'Nota vazia'}
                 </span>
                 {!projectId && owner && (
-                  <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                  <span className="mt-1 flex items-center gap-2 text-xs text-gray-400">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: owner.color }} />
                     {owner.name}
                   </span>
@@ -138,14 +138,14 @@ export function NotesWorkspace({
             );
           })}
           {notes && visible.length === 0 && (
-            <p className="px-2 py-8 text-center text-sm text-gray-500">
+            <p className="px-2 py-8 text-center text-sm text-gray-400">
               {notes.length === 0 ? 'Nenhuma nota ainda.' : 'Nada encontrado.'}
             </p>
           )}
         </div>
       </GlassCard>
 
-      <GlassCard className="min-w-0 p-5">
+      <GlassCard className="min-w-0 p-4">
         {selectedId ? (
           <NoteEditor
             key={selectedId}
@@ -156,7 +156,7 @@ export function NotesWorkspace({
         ) : (
           <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-2 text-center">
             <p className="text-gray-300">Selecione uma nota ou crie uma nova.</p>
-            <p className="max-w-sm text-sm text-gray-500">
+            <p className="max-w-sm text-sm text-gray-400">
               Escreva <code className="rounded bg-white/10 px-1">[[Título]]</code> dentro de uma nota para
               ligá-la a outra — as conexões aparecem no grafo.
             </p>

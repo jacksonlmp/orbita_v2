@@ -50,16 +50,16 @@ export default function ReservasPage() {
     <div className="space-y-4">
       <PageHeader title="Financeiro" subtitle="Reservas" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <StatTile icon={<PiggyBank size={22} />} label="Total guardado" value={formatBRL(total)} />
+        <StatTile icon={<PiggyBank size={20} />} label="Total guardado" value={formatBRL(total)} />
         <Button variant="primary" onClick={() => openForm(null)}>
-          <Plus size={17} /> Nova caixinha
+          <Plus size={16} /> Nova caixinha
         </Button>
       </div>
 
       {!isLoading && reserves?.length === 0 && (
         <GlassCard className="flex flex-col items-center gap-3 p-12 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 text-accent">
-            <PiggyBank size={26} />
+            <PiggyBank size={24} />
           </div>
           <p className="text-lg font-semibold text-white">Nenhuma caixinha cadastrada</p>
           <p className="max-w-sm text-gray-400">
@@ -70,10 +70,10 @@ export default function ReservasPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {reserves?.map((reserve) => (
-          <GlassCard key={reserve.id} className="space-y-4 p-5">
+          <GlassCard key={reserve.id} className="space-y-4 p-4">
             <div className="flex items-start gap-3">
               <span
-                className="mt-1.5 h-3 w-3 shrink-0 rounded-full"
+                className="mt-2 h-3 w-3 shrink-0 rounded-full"
                 style={{ backgroundColor: reserve.color }}
               />
               <button
@@ -90,13 +90,13 @@ export default function ReservasPage() {
                 aria-label={`Histórico de ${reserve.name}`}
                 onClick={() => setHistoryId(reserve.id)}
               >
-                <History size={15} />
+                <History size={16} />
               </IconButton>
               <IconButton aria-label={`Editar ${reserve.name}`} onClick={() => openForm(reserve)}>
-                <Pencil size={15} />
+                <Pencil size={16} />
               </IconButton>
               <IconButton aria-label={`Excluir ${reserve.name}`} onClick={() => setDeleting(reserve)}>
-                <Trash2 size={15} />
+                <Trash2 size={16} />
               </IconButton>
             </div>
             <button
@@ -159,16 +159,16 @@ export default function ReservasPage() {
                       );
                     }}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={16} />
                   </IconButton>
                 </li>
               ))}
             </ul>
             {history.initialCents > 0 && (
-              <p className="text-xs text-gray-500">Valor inicial: {formatBRL(history.initialCents)}</p>
+              <p className="text-xs text-gray-400">Valor inicial: {formatBRL(history.initialCents)}</p>
             )}
             {history.movements.length === 0 && (
-              <p className="text-sm text-gray-500">Nenhuma movimentação ainda.</p>
+              <p className="text-sm text-gray-400">Nenhuma movimentação ainda.</p>
             )}
             <FormError message={error} />
           </div>

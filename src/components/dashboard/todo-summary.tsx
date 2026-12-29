@@ -33,7 +33,7 @@ export function TodoSummary({
   const focus = [...overdue, ...pending].slice(0, 5);
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="TO DO"
         subtitle="Tarefas de hoje"
@@ -44,9 +44,9 @@ export function TodoSummary({
         }
       />
       {items && list.length === 0 ? (
-        <p className="py-6 text-center text-sm text-gray-500">Nada para hoje. Aproveite o dia!</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nada para hoje. Aproveite o dia!</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[1fr_1.6fr]">
+        <div className="grid gap-x-12 gap-y-4 md:grid-cols-[1fr_1.6fr]">
           <div className="grid grid-cols-2 gap-4">
             <Stat label="Pendentes hoje" value={pending.length} />
             <Stat
@@ -70,7 +70,7 @@ export function TodoSummary({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-gray-100">{item.title}</p>
                   {(item.tags.length > 0 || item.day < today) && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                       {item.day < today && <span className="text-xs text-red-400">Atrasada</span>}
                       {item.tags.map((tag) => (
                         <TagChip key={tag.id} tag={tag} />

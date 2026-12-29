@@ -150,7 +150,7 @@ export function TaxForm({ open, onClose }: { open: boolean; onClose: () => void 
             />
           </Field>
         </div>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-400">
           Deixe em branco o que não se aplica. A taxa de bombeiros para veículos só é cobrada em alguns
           estados, como Pernambuco.
         </p>

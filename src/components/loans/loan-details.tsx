@@ -13,9 +13,9 @@ import type { LoanDTO } from '@/types/loans';
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-3">
       <p className="text-xs text-gray-400">{label}</p>
-      <p className="mt-0.5 text-base font-semibold text-white">{value}</p>
+      <p className="mt-1 text-base font-semibold text-white">{value}</p>
     </div>
   );
 }
@@ -31,7 +31,7 @@ export function LoanDetails({ loan, onClose }: { loan: LoanDTO | null; onClose: 
     <>
       <Modal open={loan !== null} onClose={onClose} title={current ? current.name : 'Empréstimo'} size="xl">
         {current && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Info label="Valor contratado" value={formatBRL(current.principalCents)} />
               <Info
@@ -55,7 +55,7 @@ export function LoanDetails({ loan, onClose }: { loan: LoanDTO | null; onClose: 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-sm">
                 <thead>
-                  <tr className="text-xs text-gray-500">
+                  <tr className="text-xs text-gray-400">
                     <th className="pb-2 font-medium">Parcela</th>
                     <th className="pb-2 font-medium">Vencimento</th>
                     <th className="pb-2 text-right font-medium">Valor</th>
@@ -66,15 +66,15 @@ export function LoanDetails({ loan, onClose }: { loan: LoanDTO | null; onClose: 
                 <tbody className="divide-y divide-white/5">
                   {data?.installments.map((entry) => (
                     <tr key={entry.id}>
-                      <td className="py-2.5 text-gray-100">
+                      <td className="py-3 text-gray-100">
                         {entry.installmentNumber}/{entry.installmentTotal}
                       </td>
-                      <td className="py-2.5 text-gray-300">{formatDateBR(entry.dueDate)}</td>
-                      <td className="py-2.5 text-right font-semibold tabular-nums text-gray-100">
+                      <td className="py-3 text-gray-300">{formatDateBR(entry.dueDate)}</td>
+                      <td className="py-3 text-right font-semibold tabular-nums text-gray-100">
                         {formatBRL(entry.amountCents)}
                         <AdvanceNote entry={entry} />
                       </td>
-                      <td className="py-2.5 pl-4">
+                      <td className="py-3 pl-4">
                         {entry.paid ? (
                           <Badge tone="ok">Paga</Badge>
                         ) : entry.overdue ? (
@@ -83,13 +83,13 @@ export function LoanDetails({ loan, onClose }: { loan: LoanDTO | null; onClose: 
                           <Badge tone="warn">Pendente</Badge>
                         )}
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="py-3 text-right">
                         <IconButton
                           aria-label={entry.paid ? 'Marcar como pendente' : 'Marcar como paga'}
                           title={entry.paid ? 'Marcar como pendente' : 'Marcar como paga'}
                           onClick={() => togglePaid(entry)}
                         >
-                          {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                          {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                         </IconButton>
                       </td>
                     </tr>

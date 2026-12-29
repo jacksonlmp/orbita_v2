@@ -44,17 +44,17 @@ export default function InsurancePage() {
       <RequireVehicle>
         <div className="flex justify-end">
           <Button variant="primary" onClick={() => openForm(null)}>
-            <Plus size={17} /> Novo seguro
+            <Plus size={16} /> Novo seguro
           </Button>
         </div>
         {policies?.length === 0 && (
-          <GlassCard className="p-10 text-center text-gray-500">
+          <GlassCard className="p-12 text-center text-gray-400">
             Nenhum seguro cadastrado para este veículo.
           </GlassCard>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {policies?.map((policy) => (
-            <GlassCard key={policy.id} className="space-y-4 p-5">
+            <GlassCard key={policy.id} className="space-y-4 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-bold text-white">{policy.insurer}</h2>
@@ -63,13 +63,13 @@ export default function InsurancePage() {
                   </p>
                   <Countdown date={policy.endDate} />
                 </div>
-                <div className="flex items-center gap-0.5">
+                <div className="flex items-center gap-1">
                   {policy.expired && <Badge tone="danger">Vencido</Badge>}
                   <IconButton aria-label={`Editar ${policy.insurer}`} onClick={() => openForm(policy)}>
-                    <Pencil size={15} />
+                    <Pencil size={16} />
                   </IconButton>
                   <IconButton aria-label={`Excluir ${policy.insurer}`} onClick={() => setDeleting(policy)}>
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                   </IconButton>
                 </div>
               </div>
@@ -96,9 +96,9 @@ export default function InsurancePage() {
                     <dd>
                       <a
                         href={`tel:${policy.assistancePhone.replace(/[^\d+]/g, '')}`}
-                        className="inline-flex items-center gap-1.5 text-blue-300 hover:underline"
+                        className="inline-flex items-center gap-2 text-blue-300 hover:underline"
                       >
-                        <Phone size={13} /> {policy.assistancePhone}
+                        <Phone size={12} /> {policy.assistancePhone}
                       </a>
                     </dd>
                   </div>
@@ -111,10 +111,10 @@ export default function InsurancePage() {
                 {policy.installments.map((entry) => (
                   <li key={entry.id} className="py-2 text-sm">
                     <div className="flex items-center gap-3">
-                      <span className="w-10 text-gray-500">
+                      <span className="w-10 text-gray-400">
                         {entry.installmentNumber}/{entry.installmentTotal}
                       </span>
-                      <span className={clsx('flex-1', entry.paid ? 'text-gray-500' : 'text-gray-200')}>
+                      <span className={clsx('flex-1', entry.paid ? 'text-gray-400' : 'text-gray-200')}>
                         {formatDateBR(entry.dueDate)}
                       </span>
                       {entry.paid && <Badge tone="ok">Paga</Badge>}
@@ -127,7 +127,7 @@ export default function InsurancePage() {
                         title={entry.paid ? 'Marcar como pendente' : 'Marcar como paga'}
                         onClick={() => toggle(entry)}
                       >
-                        {entry.paid ? <RotateCcw size={15} /> : <Check size={15} />}
+                        {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                       </IconButton>
                     </div>
                     <AdvanceNote entry={entry} />

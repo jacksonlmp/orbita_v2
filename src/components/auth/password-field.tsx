@@ -27,7 +27,7 @@ export function PasswordField({
         <input
           id={id}
           type={visible ? 'text' : 'password'}
-          className="field pr-11"
+          className="field pr-12"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
@@ -37,12 +37,12 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible(!visible)}
           aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 hover:text-gray-100"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 hover:text-gray-100"
         >
-          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+          {visible ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>
       </div>
-      {hint && <span className="mt-1 block text-xs text-gray-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-gray-400">{hint}</span>}
     </div>
   );
 }

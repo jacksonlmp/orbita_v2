@@ -66,11 +66,11 @@ export function SortHeader<K extends string>({
         onClick={() => onSort(sortKey)}
         className={clsx(
           'inline-flex items-center gap-1 rounded-md transition hover:text-gray-200',
-          active ? 'text-gray-100' : 'text-gray-500',
+          active ? 'text-gray-100' : 'text-gray-400',
         )}
       >
         {label}
-        <Icon size={13} className={active ? 'text-accent' : 'opacity-60'} />
+        <Icon size={12} className={active ? 'text-accent' : 'opacity-60'} />
       </button>
     </th>
   );

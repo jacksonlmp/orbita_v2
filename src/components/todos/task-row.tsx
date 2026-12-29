@@ -16,7 +16,12 @@ export function TaskMeta({
 }) {
   const recurring = occurrence.repeatDays.length > 0;
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+      {occurrence.priority < 4 && (
+        <span className="text-xs font-medium text-gray-300" title="Prioridade">
+          P{occurrence.priority}
+        </span>
+      )}
       {showDate && (
         <span className={clsx('text-xs', occurrence.overdue ? 'text-red-400' : 'text-gray-400')}>
           {shortDate(occurrence.day)}
@@ -60,7 +65,7 @@ export function TaskRow({
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(event) => event.key === 'Enter' && onOpen()}
-      className="flex cursor-pointer gap-3 border-b border-white/10 px-1 py-3.5 transition hover:bg-white/[0.03]"
+      className="flex cursor-pointer gap-3 border-b border-white/10 px-1 py-4 transition hover:bg-white/[0.03]"
     >
       <CheckCircle
         checked={occurrence.completed}
@@ -70,12 +75,12 @@ export function TaskRow({
       />
       <div className="min-w-0 flex-1">
         <p
-          className={clsx('text-base', occurrence.completed ? 'text-gray-500 line-through' : 'text-gray-100')}
+          className={clsx('text-base', occurrence.completed ? 'text-gray-400 line-through' : 'text-gray-100')}
         >
           {occurrence.title}
         </p>
         {occurrence.description && (
-          <p className="mt-0.5 line-clamp-1 text-sm text-gray-500">{occurrence.description}</p>
+          <p className="mt-1 line-clamp-1 text-sm text-gray-400">{occurrence.description}</p>
         )}
         <TaskMeta occurrence={occurrence} showDate={occurrence.overdue && !occurrence.completed} />
       </div>

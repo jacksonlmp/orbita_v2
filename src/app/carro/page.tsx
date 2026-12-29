@@ -31,8 +31,8 @@ export default function CarroPage() {
         {vehicle ? (
           <>
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-accent/30 to-accent-violet/30 text-white">
-                <Car size={30} />
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 text-white">
+                <Car size={24} />
               </div>
               <div>
                 <p className="text-2xl font-bold text-white">{vehicle.name}</p>
@@ -41,7 +41,7 @@ export default function CarroPage() {
                   {vehicle.year ? ` · ${vehicle.year}` : ''}
                 </p>
                 {vehicle.plate && (
-                  <span className="mt-1 inline-block rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-sm font-semibold tracking-widest text-gray-200">
+                  <span className="mt-1 inline-block rounded-md border border-white/15 bg-white/5 px-2 py-1 text-sm font-semibold tracking-widest text-gray-200">
                     {vehicle.plate}
                   </span>
                 )}
@@ -61,7 +61,7 @@ export default function CarroPage() {
           <>
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 text-accent">
-                <Car size={30} />
+                <Car size={24} />
               </div>
               <div>
                 <p className="text-xl font-semibold text-white">Nenhum veículo cadastrado</p>
@@ -71,7 +71,7 @@ export default function CarroPage() {
               </div>
             </div>
             <Button variant="primary" onClick={() => setFormOpen(true)}>
-              <Plus size={17} /> Cadastrar veículo
+              <Plus size={16} /> Cadastrar veículo
             </Button>
           </>
         )}
@@ -79,13 +79,13 @@ export default function CarroPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
-          icon={<Gauge size={22} />}
+          icon={<Gauge size={20} />}
           label="Km rodados"
           value={vehicle ? formatKm(vehicle.currentKm) : '—'}
           hint="Quilometragem atual"
         />
         <StatTile
-          icon={<Fuel size={22} />}
+          icon={<Fuel size={20} />}
           label={`Gasolina em ${monthLong(currentMonthKey()).split(' ')[0]}`}
           value={formatBRL(data?.fuelMonthCents ?? 0)}
           hint={
@@ -95,7 +95,7 @@ export default function CarroPage() {
           }
         />
         <StatTile
-          icon={<Gauge size={22} />}
+          icon={<Gauge size={20} />}
           label="Consumo médio"
           value={data?.kmPerLiter ? `${formatDecimal(data.kmPerLiter)} km/l` : '—'}
           hint={
@@ -103,7 +103,7 @@ export default function CarroPage() {
           }
         />
         <StatTile
-          icon={<Wrench size={22} />}
+          icon={<Wrench size={20} />}
           label="Manutenção no ano"
           value={formatBRL(data?.maintenanceYearCents ?? 0)}
           hint={data ? `${data.maintenanceCount} registro(s) no total` : undefined}
@@ -111,7 +111,7 @@ export default function CarroPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <CardHeader
             title="Última manutenção"
             action={
@@ -140,11 +140,11 @@ export default function CarroPage() {
               )}
             </div>
           ) : (
-            <p className="py-6 text-center text-sm text-gray-500">Nenhuma manutenção registrada.</p>
+            <p className="py-6 text-center text-sm text-gray-400">Nenhuma manutenção registrada.</p>
           )}
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <CardHeader
             title="Financiamento"
             action={
@@ -167,12 +167,12 @@ export default function CarroPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-bold text-white">{formatBRL(financing.remainingCents)}</p>
-                  <p className="text-xs text-gray-500">saldo devedor</p>
+                  <p className="text-xs text-gray-400">saldo devedor</p>
                 </div>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
+                  className="h-full rounded-full bg-accent"
                   style={{ width: `${Math.round((financing.paidCount / financing.installments) * 100)}%` }}
                 />
               </div>
@@ -193,7 +193,7 @@ export default function CarroPage() {
               </div>
             </div>
           ) : (
-            <p className="py-6 text-center text-sm text-gray-500">Nenhum financiamento cadastrado.</p>
+            <p className="py-6 text-center text-sm text-gray-400">Nenhum financiamento cadastrado.</p>
           )}
         </GlassCard>
       </div>

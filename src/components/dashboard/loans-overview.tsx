@@ -10,7 +10,7 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
   const totalRemaining = (loans ?? []).reduce((sum, loan) => sum + loan.remainingCents, 0);
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Empréstimos"
         subtitle={
@@ -28,9 +28,9 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
         }
       />
       {loans?.length === 0 && (
-        <p className="py-6 text-center text-sm text-gray-500">Nenhum empréstimo cadastrado.</p>
+        <p className="py-6 text-center text-sm text-gray-400">Nenhum empréstimo cadastrado.</p>
       )}
-      <ul className="grid gap-x-8 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
         {loans?.map((loan) => {
           const pct = Math.round((loan.paidCount / loan.installments) * 100);
           const done = loan.paidCount === loan.installments;
@@ -39,7 +39,7 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-gray-100">{loan.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     {done
                       ? 'Quitado'
                       : `${loan.installments - loan.paidCount} parcelas restantes de ${formatBRL(loan.installmentCents)}`}
@@ -61,10 +61,7 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-                    style={{ width: `${pct}%` }}
-                  />
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                 </div>
                 <span className="text-xs text-gray-400">
                   {loan.paidCount}/{loan.installments} pagas

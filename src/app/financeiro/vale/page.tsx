@@ -129,13 +129,13 @@ export default function ValePage() {
               setExpenseOpen(true);
             }}
           >
-            <Plus size={17} /> Novo gasto
+            <Plus size={16} /> Novo gasto
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Recebido no mês</p>
           <p className="mt-2 text-3xl font-bold text-white">{data ? formatBRL(data.receivedCents) : '—'}</p>
           {data && data.credits.length === 0 && (
@@ -144,17 +144,14 @@ export default function ValePage() {
             </p>
           )}
         </GlassCard>
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Gasto</p>
           <p className="mt-2 text-3xl font-bold text-white">{data ? formatBRL(data.spentCents) : '—'}</p>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-              style={{ width: `${pct}%` }}
-            />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
           </div>
         </GlassCard>
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Saldo restante</p>
           <p
             className={`mt-2 text-3xl font-bold ${data && data.remainingCents < 0 ? 'text-red-300' : 'text-green-300'}`}
@@ -166,7 +163,7 @@ export default function ValePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data?.byCategory.map(({ category, spentCents }) => (
-          <GlassCard key={category.id} className="p-5">
+          <GlassCard key={category.id} className="p-4">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 font-medium text-gray-100">
                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: category.color }} />
@@ -191,17 +188,17 @@ export default function ValePage() {
       </div>
 
       {data && data.credits.length > 0 && (
-        <GlassCard className="p-5">
+        <GlassCard className="p-4">
           <h3 className="mb-3 text-lg font-semibold text-white">Vale recebido em {monthLong(month)}</h3>
           <ul className="divide-y divide-white/5">
             {data.credits.map((credit) => (
-              <li key={credit.id} className="flex items-center gap-4 py-2.5">
+              <li key={credit.id} className="flex items-center gap-4 py-3">
                 <span className="w-16 text-gray-400">{formatDayMonth(credit.date)}</span>
                 <span className="flex-1 font-medium text-gray-100">Vale</span>
                 <span className="font-semibold tabular-nums text-green-300">
                   + {formatBRL(credit.amountCents)}
                 </span>
-                <div className="flex gap-0.5">
+                <div className="flex gap-1">
                   <IconButton
                     aria-label="Editar recebimento"
                     onClick={() => {
@@ -209,7 +206,7 @@ export default function ValePage() {
                       setCreditOpen(true);
                     }}
                   >
-                    <Pencil size={15} />
+                    <Pencil size={16} />
                   </IconButton>
                   <IconButton
                     aria-label="Excluir recebimento"
@@ -217,7 +214,7 @@ export default function ValePage() {
                       confirm('Excluir este recebimento do vale?') && removeCredit.mutate(credit.id)
                     }
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                   </IconButton>
                 </div>
               </li>
@@ -226,12 +223,12 @@ export default function ValePage() {
         </GlassCard>
       )}
 
-      <GlassCard className="p-5">
+      <GlassCard className="p-4">
         <h3 className="mb-4 text-lg font-semibold text-white">Gastos de {monthLong(month)}</h3>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="text-xs text-gray-500">
+              <tr className="text-xs text-gray-400">
                 <SortHeader label="Data" sortKey="date" sort={sort} onSort={toggle} />
                 <SortHeader label="Descrição" sortKey="description" sort={sort} onSort={toggle} />
                 <SortHeader label="Categoria" sortKey="category" sort={sort} onSort={toggle} />
@@ -242,7 +239,7 @@ export default function ValePage() {
             <tbody className="divide-y divide-white/5">
               {data?.expenses.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-gray-500">
+                  <td colSpan={5} className="py-12 text-center text-gray-400">
                     Nenhum gasto lançado neste mês.
                   </td>
                 </tr>
@@ -264,7 +261,7 @@ export default function ValePage() {
                     {formatBRL(expense.amountCents)}
                   </td>
                   <td className="py-3">
-                    <div className="flex justify-end gap-0.5">
+                    <div className="flex justify-end gap-1">
                       <IconButton
                         aria-label="Editar"
                         onClick={() => {
@@ -272,13 +269,13 @@ export default function ValePage() {
                           setExpenseOpen(true);
                         }}
                       >
-                        <Pencil size={15} />
+                        <Pencil size={16} />
                       </IconButton>
                       <IconButton
                         aria-label="Excluir"
                         onClick={() => confirm('Excluir este gasto?') && removeExpense.mutate(expense.id)}
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={16} />
                       </IconButton>
                     </div>
                   </td>

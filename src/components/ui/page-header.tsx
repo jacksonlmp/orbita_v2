@@ -13,7 +13,7 @@ export function PageHeader({
     <header className="mb-1 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-white">{title}</h1>
-        {subtitle && <h2 className="mt-1 text-lg font-medium text-gray-300">{subtitle}</h2>}
+        {subtitle && <h2 className="mt-1 text-base text-gray-400">{subtitle}</h2>}
       </div>
       {action}
     </header>

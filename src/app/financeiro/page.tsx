@@ -52,7 +52,7 @@ export default function FinanceiroPage() {
           <TrendingUp size={16} /> Nova receita
         </Button>
         <Button variant="primary" onClick={() => openNew('EXPENSE')}>
-          <Plus size={17} /> Nova conta
+          <Plus size={16} /> Nova conta
         </Button>
       </div>
 

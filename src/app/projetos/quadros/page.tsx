@@ -40,7 +40,7 @@ export default function QuadrosPage() {
         <BoardView key={projectId} projectId={projectId} />
       ) : (
         projects && (
-          <GlassCard className="p-10 text-center text-gray-400">
+          <GlassCard className="p-12 text-center text-gray-400">
             Crie um projeto para usar os quadros.
           </GlassCard>
         )

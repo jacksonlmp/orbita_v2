@@ -42,16 +42,16 @@ export function CategoryManager({ open, onClose }: { open: boolean; onClose: () 
 
   return (
     <Modal open={open} onClose={onClose} title="Categorias">
-      <ul className="mb-4 max-h-64 space-y-1.5 overflow-y-auto">
+      <ul className="mb-4 max-h-64 space-y-2 overflow-y-auto">
         {categories?.map((category) => (
-          <li key={category.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5">
+          <li key={category.id} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5">
             <span className="h-3 w-3 rounded-full" style={{ backgroundColor: category.color }} />
             <span className="flex-1 text-sm text-gray-200">{category.name}</span>
             {category.system ? (
               <Badge>Fixa</Badge>
             ) : (
               <IconButton aria-label={`Excluir ${category.name}`} onClick={() => remove.mutate(category.id)}>
-                <Trash2 size={14} />
+                <Trash2 size={16} />
               </IconButton>
             )}
           </li>

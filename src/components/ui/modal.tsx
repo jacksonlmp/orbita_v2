@@ -36,7 +36,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={clsx(
-          'glass relative max-h-[90vh] w-full overflow-y-auto bg-[#10131c]/95 p-5',
+          'glass relative max-h-[90vh] w-full overflow-y-auto bg-[#10131c]/95 p-4',
           size === 'md' && 'max-w-md',
           size === 'lg' && 'max-w-xl',
           size === 'xl' && 'max-w-3xl',

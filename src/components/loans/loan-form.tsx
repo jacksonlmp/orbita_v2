@@ -198,7 +198,7 @@ export function LoanForm({
           />
         </Field>
         {loan && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             Alterações no valor e no vencimento valem só para as parcelas ainda não pagas. A quantidade de
             parcelas não pode ser alterada.
           </p>

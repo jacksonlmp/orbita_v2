@@ -51,7 +51,7 @@ export function QuickAdd({
     >
       <input
         ref={inputRef}
-        className="w-full bg-transparent px-1 py-1.5 text-base text-gray-100 outline-none placeholder:text-gray-500"
+        className="w-full bg-transparent px-1 py-2 text-base text-gray-100 outline-none placeholder:text-gray-400"
         placeholder="Nome da tarefa"
         value={title}
         onChange={(event) => setTitle(event.target.value)}

@@ -99,7 +99,7 @@ export function MaintenanceForm({
         </div>
         <Field label="Descrição" hint="Itens que foram feitos na manutenção.">
           <textarea
-            className="field h-28 resize-none py-2.5"
+            className="field h-28 resize-none py-3"
             placeholder="Ex.: Óleo 5W30, filtro de óleo, filtro de ar, alinhamento"
             value={description}
             onChange={(e) => setDescription(e.target.value)}

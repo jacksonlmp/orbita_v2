@@ -19,7 +19,7 @@ export function CardsOverview({
   );
 
   return (
-    <GlassCard className="p-5">
+    <GlassCard className="p-4">
       <CardHeader
         title="Cartões"
         subtitle="Faturas do mês"
@@ -34,7 +34,7 @@ export function CardsOverview({
       />
       <ul className="space-y-4">
         {cards?.length === 0 && (
-          <li className="py-6 text-center text-sm text-gray-500">Nenhum cartão cadastrado.</li>
+          <li className="py-6 text-center text-sm text-gray-400">Nenhum cartão cadastrado.</li>
         )}
         {cards?.map((card) => {
           const invoice = invoiceByCard.get(card.id);
@@ -45,7 +45,7 @@ export function CardsOverview({
                 <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: card.color }} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-gray-100">{card.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-400">
                     {invoice ? `Vence ${formatDayMonth(invoice.dueDate)}` : `Vence dia ${card.dueDay}`}
                   </p>
                 </div>
@@ -62,10 +62,7 @@ export function CardsOverview({
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-accent to-accent-violet"
-                    style={{ width: `${pct}%` }}
-                  />
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                 </div>
                 <span className="text-xs text-gray-400">Limite {formatBRL(card.availableCents)} livre</span>
               </div>
