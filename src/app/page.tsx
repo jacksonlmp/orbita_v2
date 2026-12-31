@@ -174,7 +174,13 @@ export default function DashboardPage() {
         </p>
       )}
       {shown.map((widget) => (
-        <div key={widget.id} className={clsx('col-span-12 min-w-0 [&>*]:h-full', SPANS[widget.size])}>
+        <div
+          key={widget.id}
+          className={clsx(
+            'col-span-12 min-w-0 [container-type:inline-size] [&>*]:h-full',
+            SPANS[widget.size],
+          )}
+        >
           {widgets[widget.id]}
         </div>
       ))}

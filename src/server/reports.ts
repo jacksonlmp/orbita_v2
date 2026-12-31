@@ -70,6 +70,18 @@ export async function getReport(month: string): Promise<ReportDTO> {
       month: key,
       spentCents: sum(expenses.filter((entry) => entry.monthKey === key)),
     })),
+    partialInvoices: current.flatMap((entry) =>
+      entry.cardId && entry.paid && (entry.originalAmountCents ?? 0) > entry.amountCents
+        ? [
+            {
+              id: entry.id,
+              name: entry.description,
+              invoiceCents: entry.originalAmountCents!,
+              paidCents: entry.amountCents,
+            },
+          ]
+        : [],
+    ),
   };
 
   return { ...data, insights: buildInsights(data) };

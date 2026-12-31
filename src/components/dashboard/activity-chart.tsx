@@ -43,7 +43,7 @@ export function ActivityChart({ data, year }: { data: FlowPointDTO[]; year: numb
         title="Receitas × Gastos"
         subtitle={`Evolução mensal em ${year}`}
         action={
-          <div className="flex items-center gap-4 text-xs text-gray-400">
+          <div className="flex flex-col gap-1 text-xs text-gray-400 [@container(min-width:24rem)]:flex-row [@container(min-width:24rem)]:gap-4">
             <span className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-accent" /> Receitas
             </span>

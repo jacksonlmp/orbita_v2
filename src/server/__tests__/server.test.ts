@@ -2,7 +2,7 @@ import { todayISO } from '@/lib/dates';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/db';
 import { rangeQuerySchema } from '@/lib/validators';
-import { createPurchases, deletePurchase } from '../cards';
+import { deleteInvoice, setInvoice } from '../cards';
 import { ensureRecurringForMonth, updateEntry } from '../finance';
 import { createTask, moveTask, setCompletion, updateTask } from '../todos';
 import {
@@ -38,7 +38,6 @@ async function reset() {
   await prisma.project.deleteMany();
   await prisma.taskCompletion.deleteMany();
   await prisma.task.deleteMany();
-  await prisma.cardPurchase.deleteMany();
   await prisma.entry.deleteMany();
   await prisma.recurring.deleteMany();
   await prisma.card.deleteMany();
@@ -107,30 +106,19 @@ describe('tasks', () => {
 });
 
 describe('card invoices', () => {
-  it('blocks purchase changes on a paid invoice', async () => {
+  it('creates and edits the invoice, and locks it once paid', async () => {
     const card = await prisma.card.create({
       data: { name: 'Nubank', brand: 'MASTERCARD', limitCents: 500000, closingDay: 1, dueDay: 8 },
     });
-    await createPurchases(card.id, {
-      description: 'Compra',
-      totalCents: 10000,
-      count: 1,
-      purchaseDate: '2026-12-10',
-    });
+    await setInvoice(card.id, '2026-12', 10000);
+    await setInvoice(card.id, '2026-12', 12000);
     const entry = await prisma.entry.findFirstOrThrow({ where: { cardId: card.id } });
+    expect([entry.amountCents, entry.description]).toEqual([12000, 'Fatura Nubank']);
     await prisma.entry.update({ where: { id: entry.id }, data: { paid: true } });
 
-    await expect(
-      createPurchases(card.id, {
-        description: 'Outra',
-        totalCents: 5000,
-        count: 1,
-        purchaseDate: '2026-12-10',
-      }),
-    ).rejects.toThrow(/já está paga/);
-    const purchase = await prisma.cardPurchase.findFirstOrThrow({ where: { cardId: card.id } });
-    await expect(deletePurchase(purchase.id, 'one')).rejects.toThrow(/já está paga/);
-    expect((await prisma.entry.findUniqueOrThrow({ where: { id: entry.id } })).amountCents).toBe(10000);
+    await expect(setInvoice(card.id, '2026-12', 5000)).rejects.toThrow(/já está paga/);
+    await expect(deleteInvoice(card.id, '2026-12')).rejects.toThrow(/já está paga/);
+    expect(await prisma.entry.count({ where: { cardId: card.id } })).toBe(1);
   });
 });
 

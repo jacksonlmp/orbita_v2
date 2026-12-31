@@ -15,23 +15,11 @@ export interface CardDTO {
   availableCents: number;
 }
 
-export interface CardPurchaseDTO {
-  id: string;
-  description: string;
-  amountCents: number;
-  purchaseDate: string;
-  invoiceMonth: string;
-  installmentGroupId: string | null;
-  installmentNumber: number | null;
-  installmentTotal: number | null;
-}
-
 export interface InvoiceDTO {
   month: string;
   dueDate: string;
   totalCents: number;
   entry: EntryDTO | null;
-  purchases: CardPurchaseDTO[];
 }
 
 export interface ValeCategoryDTO {

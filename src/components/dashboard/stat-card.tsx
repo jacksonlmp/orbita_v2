@@ -14,7 +14,7 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
     <svg
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className="hidden h-12 w-24 shrink-0 overflow-visible 2xl:block"
+      className="hidden h-12 w-24 shrink-0 overflow-visible [@container(min-width:20rem)]:block"
     >
       <polyline
         points={points.join(' ')}

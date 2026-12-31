@@ -83,17 +83,12 @@ export const cardSchema = z.object({
     .nullable()
     .optional(),
   limitCents: z.number().int().positive('Informe o limite total').max(100_000_000_00),
-  closingDay: z.number().int().min(1).max(31),
+  closingDay: z.number().int().min(1).max(31).optional(),
   dueDay: z.number().int().min(1).max(31),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida'),
 });
 
-export const cardPurchaseSchema = z.object({
-  description,
-  totalCents: amountCents,
-  count: z.number().int().min(1).max(60, 'Máximo de 60 parcelas'),
-  purchaseDate: isoDate,
-});
+export const invoiceSchema = z.object({ amountCents });
 
 export const valeExpenseSchema = z.object({
   categoryId: z.string().min(1, 'Selecione uma categoria'),

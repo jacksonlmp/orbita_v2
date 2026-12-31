@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/form';
 import { Modal } from '@/components/ui/modal';
 import { MoneyInput } from '@/components/ui/money-input';
-import { advanceMessage, isAdvance } from '@/domain/finance/advance';
+import { isAdvance, needsPaidAmount, paidAmountMessage } from '@/domain/finance/advance';
 import { useFinanceMutation } from '@/hooks/finance';
 import { api } from '@/lib/api';
 import { currentMonthKey, formatDateBR } from '@/lib/dates';
@@ -13,14 +13,14 @@ import { centsToInput, formatBRL, parseMoneyToCents } from '@/lib/money';
 import type { EntryDTO } from '@/types/finance';
 
 export function useTogglePaid(message: (entry: EntryDTO) => string) {
-  const [advancing, setAdvancing] = useState<EntryDTO | null>(null);
+  const [paying, setPaying] = useState<EntryDTO | null>(null);
   const mutation = useFinanceMutation(
     (entry: EntryDTO) => api(`/api/entries/${entry.id}`, { method: 'PATCH', body: { paid: !entry.paid } }),
     message,
   );
   const toggle = (entry: EntryDTO) =>
-    isAdvance(entry, currentMonthKey()) ? setAdvancing(entry) : mutation.mutate(entry);
-  return { toggle, dialog: <PayDialog entry={advancing} onClose={() => setAdvancing(null)} /> };
+    needsPaidAmount(entry, currentMonthKey()) ? setPaying(entry) : mutation.mutate(entry);
+  return { toggle, dialog: <PayDialog entry={paying} onClose={() => setPaying(null)} /> };
 }
 
 function PayDialog({ entry, onClose }: { entry: EntryDTO | null; onClose: () => void }) {
@@ -36,13 +36,19 @@ function PayDialog({ entry, onClose }: { entry: EntryDTO | null; onClose: () => 
   const pay = useFinanceMutation(
     ({ id, paidAmountCents }: { id: string; paidAmountCents: number }) =>
       api(`/api/entries/${id}`, { method: 'PATCH', body: { paid: true, paidAmountCents } }),
-    'Parcela antecipada com sucesso',
+    'Pagamento confirmado',
   );
 
   if (!entry) return null;
 
   const paidCents = parseMoneyToCents(amount);
-  const difference = paidCents ? advanceMessage(entry.amountCents, paidCents) : null;
+  const isCardInvoice = entry.cardId !== null;
+  const difference = paidCents ? paidAmountMessage(entry.amountCents, paidCents, isCardInvoice) : null;
+  const title = isCardInvoice
+    ? 'Pagar fatura'
+    : isAdvance(entry, currentMonthKey())
+      ? 'Antecipar parcela'
+      : 'Pagar parcela';
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -54,18 +60,21 @@ function PayDialog({ entry, onClose }: { entry: EntryDTO | null; onClose: () => 
   };
 
   return (
-    <Modal open onClose={onClose} title="Antecipar parcela">
+    <Modal open onClose={onClose} title={title}>
       <form onSubmit={submit} className="space-y-4">
         <p className="text-sm text-gray-300">
-          {entry.description} · parcela {entry.installmentNumber}/{entry.installmentTotal}, que vence em{' '}
-          {formatDateBR(entry.dueDate)}. Valor marcado: {formatBRL(entry.amountCents)}.
+          {entry.description}
+          {!isCardInvoice && ` · parcela ${entry.installmentNumber}/${entry.installmentTotal}`}, que vence em{' '}
+          {formatDateBR(entry.dueDate)}. {isCardInvoice ? 'Valor da fatura' : 'Valor marcado'}:{' '}
+          {formatBRL(entry.amountCents)}.
         </p>
-        <Field label="Valor pago (R$)">
+        <Field label="Valor que será pago (R$)">
           <MoneyInput className="field" value={amount} onChange={setAmount} autoFocus required />
         </Field>
         {difference && (
           <p className="rounded-lg border border-accent/20 bg-accent/10 px-3 py-2 text-xs text-blue-200">
             {difference}
+            {isCardInvoice && ' A diferença não será lançada em outra fatura.'}
           </p>
         )}
         <FormError message={error} />
@@ -74,7 +83,7 @@ function PayDialog({ entry, onClose }: { entry: EntryDTO | null; onClose: () => 
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={pay.isPending}>
-            Marcar como paga
+            Confirmar pagamento
           </Button>
         </div>
       </form>

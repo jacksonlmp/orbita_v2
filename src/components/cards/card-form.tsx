@@ -26,7 +26,6 @@ export function CardForm({
   const [brand, setBrand] = useState<CardBrand>('MASTERCARD');
   const [last4, setLast4] = useState('');
   const [limit, setLimit] = useState('');
-  const [closingDay, setClosingDay] = useState('10');
   const [dueDay, setDueDay] = useState('17');
   const [color, setColor] = useState(CARD_COLORS[0]);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +37,6 @@ export function CardForm({
     setBrand(card?.brand ?? 'MASTERCARD');
     setLast4(card?.last4 ?? '');
     setLimit(card ? centsToInput(card.limitCents) : '');
-    setClosingDay(String(card?.closingDay ?? 10));
     setDueDay(String(card?.dueDay ?? 17));
     setColor(card?.color ?? CARD_COLORS[0]);
   }, [open, card]);
@@ -61,7 +59,6 @@ export function CardForm({
         brand,
         last4: last4 || null,
         limitCents,
-        closingDay: Number(closingDay),
         dueDay: Number(dueDay),
         color,
       },
@@ -112,30 +109,17 @@ export function CardForm({
         <Field label="Limite total (R$)">
           <MoneyInput className="field" placeholder="0,00" value={limit} onChange={setLimit} required />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Dia do fechamento" hint="Compras após esse dia vão para a próxima fatura">
-            <input
-              type="number"
-              min={1}
-              max={31}
-              className="field"
-              value={closingDay}
-              onChange={(e) => setClosingDay(e.target.value)}
-              required
-            />
-          </Field>
-          <Field label="Dia do vencimento">
-            <input
-              type="number"
-              min={1}
-              max={31}
-              className="field"
-              value={dueDay}
-              onChange={(e) => setDueDay(e.target.value)}
-              required
-            />
-          </Field>
-        </div>
+        <Field label="Dia do vencimento">
+          <input
+            type="number"
+            min={1}
+            max={31}
+            className="field"
+            value={dueDay}
+            onChange={(e) => setDueDay(e.target.value)}
+            required
+          />
+        </Field>
         <div>
           <span className="label">Cor</span>
           <div className="flex gap-2">

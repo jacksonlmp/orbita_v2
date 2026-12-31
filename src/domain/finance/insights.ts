@@ -20,6 +20,16 @@ export function buildInsights(data: ReportData): InsightDTO[] {
     );
   }
 
+  for (const invoice of data.partialInvoices) {
+    const missing = invoice.invoiceCents - invoice.paidCents;
+    add(
+      `partial-invoice-${invoice.id}`,
+      'warn',
+      `${invoice.name} não foi paga por completo`,
+      `Você pagou ${formatBRL(invoice.paidCents)} de ${formatBRL(invoice.invoiceCents)}. Faltaram ${formatBRL(missing)} (${share(missing, invoice.invoiceCents)}%), que podem voltar com juros na próxima fatura.`,
+    );
+  }
+
   if (incomeCents > 0 && spentCents > incomeCents) {
     add(
       'deficit',

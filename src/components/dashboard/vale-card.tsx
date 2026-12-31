@@ -22,7 +22,7 @@ export function ValeCard({ vale }: { vale: ValeSummaryDTO | undefined }) {
           </Link>
         }
       />
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(7rem,100%),1fr))] gap-3">
         <div>
           <p className="text-xs text-gray-400">Recebido</p>
           <p className="mt-1 text-lg font-bold text-white">{vale ? formatBRL(vale.receivedCents) : '—'}</p>

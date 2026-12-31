@@ -31,8 +31,8 @@ export function ProjectsSummary({ data }: { data: ProjectsOverviewDTO | undefine
       {data && projects.length === 0 ? (
         <p className="py-6 text-center text-sm text-gray-400">Nenhum projeto ativo.</p>
       ) : (
-        <div className="grid gap-x-12 gap-y-4 md:grid-cols-[1fr_1.6fr]">
-          <div className="grid grid-cols-3 gap-4 md:grid-cols-1 md:gap-3">
+        <div className="grid gap-x-12 gap-y-4 [@container(min-width:46rem)]:grid-cols-[1fr_1.6fr]">
+          <div className="grid grid-cols-3 content-start gap-4 [@container(min-width:46rem)]:grid-cols-1 [@container(min-width:46rem)]:gap-3">
             <Stat label="Ativos" value={projects.length} />
             <Stat
               label="Cartões atrasados"

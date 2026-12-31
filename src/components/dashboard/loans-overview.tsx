@@ -30,14 +30,14 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
       {loans?.length === 0 && (
         <p className="py-6 text-center text-sm text-gray-400">Nenhum empréstimo cadastrado.</p>
       )}
-      <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-x-8 gap-y-4">
         {loans?.map((loan) => {
           const pct = Math.round((loan.paidCount / loan.installments) * 100);
           const done = loan.paidCount === loan.installments;
           return (
             <li key={loan.id}>
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <div className="min-w-[9rem] flex-1">
                   <p className="truncate font-medium text-gray-100">{loan.name}</p>
                   <p className="text-xs text-gray-400">
                     {done
@@ -45,7 +45,7 @@ export function LoansOverview({ loans }: { loans: LoanDTO[] | undefined }) {
                       : `${loan.installments - loan.paidCount} parcelas restantes de ${formatBRL(loan.installmentCents)}`}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="ml-auto text-right">
                   <p className="font-semibold tabular-nums text-white">{formatBRL(loan.remainingCents)}</p>
                   {done ? (
                     <Badge tone="ok">Quitado</Badge>

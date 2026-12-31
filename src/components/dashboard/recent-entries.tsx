@@ -43,14 +43,14 @@ export function RecentEntries({ entries }: { entries: EntryDTO[] | undefined }) 
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead>
             <tr className="text-xs text-gray-400">
               <th className="pb-2 font-medium">Lançamento</th>
-              <th className="pb-2 font-medium">Status</th>
-              <th className="pb-2 font-medium">Parcelas</th>
+              <th className="pb-2 font-medium [@container(max-width:24rem)]:hidden">Status</th>
+              <th className="pb-2 font-medium [@container(max-width:34rem)]:hidden">Parcelas</th>
               <th className="pb-2 text-right font-medium">Valor</th>
-              <th className="pb-2 pl-4 text-right font-medium">Venc.</th>
+              <th className="pb-2 pl-4 text-right font-medium [@container(max-width:24rem)]:hidden">Venc.</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -63,18 +63,26 @@ export function RecentEntries({ entries }: { entries: EntryDTO[] | undefined }) 
             )}
             {rows?.map((entry) => (
               <tr key={entry.id}>
-                <td className="py-3 font-medium text-gray-100">{entry.description}</td>
-                <td className="py-3">
+                <td className="py-3 font-medium text-gray-100">
+                  {entry.description}
+                  <span className="mt-1 hidden items-center gap-2 text-xs font-normal text-gray-400 [@container(max-width:24rem)]:flex">
+                    <Status entry={entry} />
+                    {formatDayMonth(entry.dueDate)}
+                  </span>
+                </td>
+                <td className="py-3 [@container(max-width:24rem)]:hidden">
                   <Status entry={entry} />
                 </td>
-                <td className="py-3">
+                <td className="py-3 [@container(max-width:34rem)]:hidden">
                   <Progress entry={entry} />
                 </td>
-                <td className="py-3 text-right font-semibold tabular-nums text-gray-100">
+                <td className="whitespace-nowrap py-3 pl-2 text-right font-semibold tabular-nums text-gray-100">
                   {entry.type === 'INCOME' ? '+ ' : ''}
                   {formatBRL(entry.amountCents)}
                 </td>
-                <td className="py-3 pl-4 text-right text-gray-400">{formatDayMonth(entry.dueDate)}</td>
+                <td className="py-3 pl-4 text-right text-gray-400 [@container(max-width:24rem)]:hidden">
+                  {formatDayMonth(entry.dueDate)}
+                </td>
               </tr>
             ))}
           </tbody>

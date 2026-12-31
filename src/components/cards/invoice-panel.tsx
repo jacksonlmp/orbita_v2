@@ -1,56 +1,35 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Plus, RotateCcw, Trash2, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Trash2, Check } from 'lucide-react';
 import { useState } from 'react';
+import { AdvanceNote } from '@/components/finance/advance-note';
+import { useTogglePaid } from '@/components/finance/pay-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Modal } from '@/components/ui/modal';
-import { SortHeader, sortItems, useSort } from '@/components/ui/sortable';
 import { useInvoice } from '@/hooks/cards';
 import { useFinanceMutation } from '@/hooks/finance';
 import { api } from '@/lib/api';
-import { addMonths, currentMonthKey, formatDateBR, formatDayMonth, monthLong } from '@/lib/dates';
+import { addMonths, currentMonthKey, formatDateBR, monthLong } from '@/lib/dates';
 import { formatBRL } from '@/lib/money';
-import type { CardDTO, CardPurchaseDTO } from '@/types/cards';
-import { PurchaseForm } from './purchase-form';
-
-type Scope = 'one' | 'following' | 'all';
-type SortKey = 'date' | 'description' | 'amount';
-
-const sortValue = (purchase: CardPurchaseDTO, key: SortKey): string | number =>
-  key === 'date'
-    ? purchase.purchaseDate
-    : key === 'description'
-      ? purchase.description
-      : purchase.amountCents;
+import type { CardDTO } from '@/types/cards';
+import { InvoiceForm } from './invoice-form';
 
 export function InvoicePanel({ card }: { card: CardDTO }) {
   const [month, setMonth] = useState(currentMonthKey());
-  const [buying, setBuying] = useState(false);
-  const [deleting, setDeleting] = useState<CardPurchaseDTO | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { data: invoice } = useInvoice(card.id, month);
-  const { sort, toggle } = useSort<SortKey>({ key: 'date', dir: 'asc' });
-  const purchases = invoice ? sortItems(invoice.purchases, sort, sortValue) : [];
-
-  const togglePaid = useFinanceMutation(
-    (paid: boolean) => api(`/api/entries/${invoice?.entry?.id}`, { method: 'PATCH', body: { paid } }),
-    (paid) => (paid ? 'Fatura marcada como paga' : 'Fatura reaberta'),
+  const { toggle: togglePaid, dialog: payDialog } = useTogglePaid((entry) =>
+    entry.paid ? 'Fatura reaberta' : 'Fatura marcada como paga',
   );
-  const removePurchase = useFinanceMutation(
-    (scope: Scope) => api(`/api/card-purchases/${deleting?.id}?scope=${scope}`, { method: 'DELETE' }),
-    (scope) => (scope === 'one' ? 'Compra excluída' : 'Parcelas excluídas'),
+  const remove = useFinanceMutation(
+    () => api(`/api/cards/${card.id}/invoice?month=${month}`, { method: 'DELETE' }),
+    'Fatura excluída',
   );
-
-  const confirmDelete = (scope: Scope) => {
-    setError(null);
-    removePurchase.mutate(scope, {
-      onSuccess: () => setDeleting(null),
-      onError: (err) => setError(err.message),
-    });
-  };
 
   const entry = invoice?.entry;
 
@@ -79,15 +58,33 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
           {month !== currentMonthKey() && (
             <button
               onClick={() => setMonth(currentMonthKey())}
-              className="h-8 rounded-lg border border-accent/40 bg-accent/15 px-3 text-sm font-medium text-blue-200 hover:bg-accent/25"
+              className="h-8 whitespace-nowrap rounded-lg border border-accent/40 bg-accent/15 px-3 text-sm font-medium text-blue-200 hover:bg-accent/25"
             >
               Mês atual
             </button>
           )}
         </div>
-        <Button variant="primary" onClick={() => setBuying(true)}>
-          <Plus size={16} /> Nova compra
-        </Button>
+        {invoice && !entry && (
+          <Button variant="primary" onClick={() => setEditing(true)}>
+            <Plus size={16} /> Lançar fatura
+          </Button>
+        )}
+        {entry && !entry.paid && (
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setEditing(true)}>
+              <Pencil size={16} /> Editar valor
+            </Button>
+            <IconButton
+              aria-label="Excluir fatura"
+              onClick={() => {
+                setError(null);
+                setDeleting(true);
+              }}
+            >
+              <Trash2 size={16} />
+            </IconButton>
+          </div>
+        )}
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -108,88 +105,46 @@ export function InvoicePanel({ card }: { card: CardDTO }) {
               <Badge tone={entry.paid ? 'ok' : entry.overdue ? 'danger' : 'warn'}>
                 {entry.paid ? 'Paga' : entry.overdue ? 'Vencida' : 'Em aberto'}
               </Badge>
-              <Button onClick={() => togglePaid.mutate(!entry.paid)} disabled={togglePaid.isPending}>
+              <Button onClick={() => togglePaid(entry)}>
                 {entry.paid ? <RotateCcw size={16} /> : <Check size={16} />}
                 {entry.paid ? 'Reabrir' : 'Marcar como paga'}
               </Button>
             </div>
           ) : (
-            <p className="mt-1 text-gray-400">Sem compras</p>
+            <p className="mt-1 text-gray-400">Não lançada</p>
           )}
+          {entry && <AdvanceNote entry={entry} />}
         </div>
       </div>
 
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="text-xs text-gray-400">
-            <SortHeader label="Data" sortKey="date" sort={sort} onSort={toggle} />
-            <SortHeader label="Descrição" sortKey="description" sort={sort} onSort={toggle} />
-            <SortHeader label="Valor" sortKey="amount" sort={sort} onSort={toggle} align="right" />
-            <th className="pb-2" />
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/5">
-          {invoice?.purchases.length === 0 && (
-            <tr>
-              <td colSpan={4} className="py-8 text-center text-gray-400">
-                Nenhuma compra nesta fatura.
-              </td>
-            </tr>
-          )}
-          {purchases.map((purchase) => (
-            <tr key={purchase.id}>
-              <td className="py-3 text-gray-400">{formatDayMonth(purchase.purchaseDate)}</td>
-              <td className="py-3">
-                <span className="font-medium text-gray-100">{purchase.description}</span>
-                {purchase.installmentTotal && (
-                  <span className="ml-2">
-                    <Badge tone="info">
-                      {purchase.installmentNumber}/{purchase.installmentTotal}
-                    </Badge>
-                  </span>
-                )}
-              </td>
-              <td className="py-3 text-right font-semibold tabular-nums text-gray-100">
-                {formatBRL(purchase.amountCents)}
-              </td>
-              <td className="py-3 text-right">
-                <IconButton aria-label="Excluir compra" onClick={() => setDeleting(purchase)}>
-                  <Trash2 size={16} />
-                </IconButton>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {payDialog}
 
-      <PurchaseForm open={buying} onClose={() => setBuying(false)} card={card} />
+      {invoice && (
+        <InvoiceForm open={editing} onClose={() => setEditing(false)} card={card} invoice={invoice} />
+      )}
 
-      <Modal open={deleting !== null} onClose={() => setDeleting(null)} title="Excluir compra">
-        {deleting && (
-          <div className="space-y-4">
-            <p className="text-gray-300">
-              <span className="font-medium text-white">{deleting.description}</span> ·{' '}
-              {formatBRL(deleting.amountCents)}
-            </p>
-            <FormError message={error} />
-            {deleting.installmentGroupId ? (
-              <div className="flex flex-col gap-2">
-                <Button onClick={() => confirmDelete('one')}>Somente esta parcela</Button>
-                <Button onClick={() => confirmDelete('following')}>Esta e as seguintes</Button>
-                <Button variant="danger" onClick={() => confirmDelete('all')}>
-                  Todas as parcelas
-                </Button>
-              </div>
-            ) : (
-              <div className="flex justify-end gap-2">
-                <Button onClick={() => setDeleting(null)}>Cancelar</Button>
-                <Button variant="danger" onClick={() => confirmDelete('one')}>
-                  Excluir
-                </Button>
-              </div>
-            )}
+      <Modal open={deleting} onClose={() => setDeleting(false)} title="Excluir fatura">
+        <div className="space-y-4">
+          <p className="text-gray-300">
+            Excluir a fatura de {monthLong(month)} remove o lançamento também do Fluxo Mensal.
+          </p>
+          <FormError message={error} />
+          <div className="flex justify-end gap-2">
+            <Button onClick={() => setDeleting(false)}>Cancelar</Button>
+            <Button
+              variant="danger"
+              disabled={remove.isPending}
+              onClick={() =>
+                remove.mutate(undefined, {
+                  onSuccess: () => setDeleting(false),
+                  onError: (err) => setError(err.message),
+                })
+              }
+            >
+              Excluir fatura
+            </Button>
           </div>
-        )}
+        </div>
       </Modal>
     </GlassCard>
   );

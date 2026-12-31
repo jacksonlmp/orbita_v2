@@ -66,9 +66,7 @@ export function CardTile({
         <span>Usado {formatBRL(card.usedCents)}</span>
         <span>Limite {formatBRL(card.limitCents)}</span>
       </div>
-      <p className="mt-3 border-t border-white/10 pt-3 text-sm text-gray-400">
-        Fecha dia {card.closingDay} · Vence dia {card.dueDay}
-      </p>
+      <p className="mt-3 border-t border-white/10 pt-3 text-sm text-gray-400">Vence dia {card.dueDay}</p>
     </div>
   );
 }
