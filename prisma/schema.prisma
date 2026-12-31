@@ -495,6 +495,45 @@ model User {
   boardColumnItems    BoardColumn[]
   boardCardItems      BoardCard[]
   milestoneItems      Milestone[]
+  listItems           List[]
+  listEntryItems      ListItem[]
+}
+
+model List {
+  id        String     @id @default(cuid())
+  name      String
+  type      String     @default("SIMPLE")
+  color     String
+  dueDate   String?
+  createdAt DateTime   @default(now())
+  items     ListItem[]
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ListItem {
+  id        String     @id @default(cuid())
+  listId    String
+  list      List       @relation(fields: [listId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    ListItem?  @relation("ListItemChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  ListItem[] @relation("ListItemChildren")
+  title     String
+  done      Boolean    @default(false)
+  position  Int        @default(0)
+  quantity  String?
+  target    Int?
+  current   Int        @default(0)
+  doneAt    DateTime?
+  createdAt DateTime   @default(now())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([listId])
+  @@index([parentId])
+  @@index([userId])
 }
 
 model Session {

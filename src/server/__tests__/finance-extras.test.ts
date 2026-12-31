@@ -56,6 +56,27 @@ describe('advance payment', () => {
   });
 });
 
+describe('card invoice payment', () => {
+  it('keeps the informed amount and restores the invoice total when reopened', async () => {
+    const card = await prisma.card.create({
+      data: { name: 'Visa', limitCents: 1_000_000, closingDay: 1, dueDay: 10 },
+    });
+    const invoice = await prisma.entry.create({
+      data: {
+        description: 'Fatura Visa',
+        amountCents: 400_000,
+        dueDate: new Date('2027-02-10'),
+        monthKey: '2027-02',
+        cardId: card.id,
+      },
+    });
+    const paid = await updateEntry(invoice.id, { paid: true, paidAmountCents: 300_000 });
+    expect([paid!.amountCents, paid!.originalAmountCents]).toEqual([300_000, 400_000]);
+    const reopened = await updateEntry(invoice.id, { paid: false });
+    expect([reopened!.amountCents, reopened!.originalAmountCents]).toEqual([400_000, null]);
+  });
+});
+
 describe('advance payment route', () => {
   it('accepts the paid amount on a loan installment', async () => {
     const detail = await getLoanDetail(await loan());

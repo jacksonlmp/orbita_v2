@@ -27,7 +27,7 @@ export function InsuranceSummary({ policies }: { policies: InsuranceDTO[] | unde
       {!policy ? (
         <p className="py-6 text-center text-sm text-gray-400">Nenhum seguro cadastrado.</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9.5rem,100%),1fr))] gap-4">
           <div>
             <p className="text-xs text-gray-400">Seguradora</p>
             <p className="mt-1 text-lg font-bold text-white">{policy.insurer}</p>

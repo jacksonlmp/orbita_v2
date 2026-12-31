@@ -1,0 +1,1 @@
+ALTER TABLE "ListItem" ADD COLUMN "doneAt" TIMESTAMP(3);

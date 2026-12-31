@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BANNER_THEMES, WIDGET_IDS, type BannerTheme, type WidgetSize } from '@/domain/dashboard/layout';
+import { LIST_TYPES } from '@/types/lists';
 import { isISODate, isMonthKey, parseISODate } from './dates';
 
 const isoDate = z.string().refine(isISODate, 'Data inválida');
@@ -83,17 +84,12 @@ export const cardSchema = z.object({
     .nullable()
     .optional(),
   limitCents: z.number().int().positive('Informe o limite total').max(100_000_000_00),
-  closingDay: z.number().int().min(1).max(31),
+  closingDay: z.number().int().min(1).max(31).optional(),
   dueDay: z.number().int().min(1).max(31),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida'),
 });
 
-export const cardPurchaseSchema = z.object({
-  description,
-  totalCents: amountCents,
-  count: z.number().int().min(1).max(60, 'Máximo de 60 parcelas'),
-  purchaseDate: isoDate,
-});
+export const invoiceSchema = z.object({ amountCents });
 
 export const valeExpenseSchema = z.object({
   categoryId: z.string().min(1, 'Selecione uma categoria'),
@@ -425,4 +421,31 @@ export const reserveMovementSchema = z.object({
   kind: z.enum(['DEPOSIT', 'WITHDRAW']),
   amountCents,
   date: isoDate,
+});
+
+const itemTitle = z.string().trim().min(1, 'Escreva o item').max(200);
+const itemTarget = z.number().int().min(2, 'A meta precisa ser 2 ou mais').max(100_000).nullable();
+const itemQuantity = z.string().trim().max(30).nullable();
+
+export const listSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome da lista').max(80),
+  type: z.enum(LIST_TYPES),
+  color: hexColor,
+  dueDate: isoDate.nullable(),
+});
+
+export const listItemSchema = z.object({
+  title: itemTitle,
+  parentId: z.string().min(1).nullable().optional(),
+  quantity: itemQuantity.optional(),
+  target: itemTarget.optional(),
+});
+
+export const listItemUpdateSchema = z.object({
+  title: itemTitle.optional(),
+  quantity: itemQuantity.optional(),
+  target: itemTarget.optional(),
+  current: z.number().int().min(0).max(100_000).optional(),
+  done: z.boolean().optional(),
+  move: z.enum(['up', 'down']).optional(),
 });

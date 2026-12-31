@@ -61,6 +61,22 @@ describe('monthly report', () => {
     expect(report.insights.map((item) => item.id)).toEqual(['surplus', 'change', 'top-category', 'saved']);
   });
 
+  it('warns about a card invoice that was not paid in full', async () => {
+    const card = await prisma.card.create({
+      data: { name: 'Nubank', limitCents: 500_000, closingDay: 1, dueDay: 8 },
+    });
+    const nextMonth = addMonths(month, 1);
+    const invoice = await entry('Fatura Nubank', 300_000, nextMonth);
+    await prisma.entry.update({
+      where: { id: invoice.id },
+      data: { cardId: card.id, originalAmountCents: 400_000 },
+    });
+    const report = await getReport(nextMonth);
+    const insight = report.insights.find((item) => item.id === `partial-invoice-${invoice.id}`);
+    expect(insight?.title).toBe('Fatura Nubank não foi paga por completo');
+    expect(insight?.message).toContain('(25%)');
+  });
+
   it('is empty for a user without entries', async () => {
     session.userId = 'report-empty';
     const report = await getReport(month);

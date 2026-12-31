@@ -83,6 +83,21 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
     defaultEnabled: false,
   },
   {
+    key: 'listas',
+    name: 'Listas',
+    description: 'Metas, compras, estudos e outras listas para marcar.',
+    icon: 'list-todo',
+    href: '/listas',
+    children: [
+      { key: 'listas-geral', name: 'Visão Geral', icon: 'list-todo', href: '/listas', fixed: true },
+      { key: 'listas-metas', name: 'Metas', icon: 'target', href: '/listas/metas' },
+      { key: 'listas-compras', name: 'Compras', icon: 'shopping-cart', href: '/listas/compras' },
+      { key: 'listas-estudos', name: 'Estudos', icon: 'graduation-cap', href: '/listas/estudos' },
+    ],
+    implemented: true,
+    defaultEnabled: true,
+  },
+  {
     key: 'leitura',
     name: 'Leitura',
     description: 'Livros, metas de leitura e anotações.',

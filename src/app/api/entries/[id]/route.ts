@@ -16,7 +16,7 @@ export const PATCH = handle(async (request: Request, { params }: Context) => {
     throw badRequest('Parcela de empréstimo: altere o empréstimo');
   }
   if (current.cardId && editsDetails) {
-    throw badRequest('Fatura de cartão: altere as compras do cartão');
+    throw badRequest('Fatura de cartão: altere no módulo Cartões');
   }
   if (current.vehicleTaxId && editsDetails) {
     throw badRequest('Parcela de imposto do veículo: altere no módulo Carro');
@@ -40,7 +40,7 @@ export const DELETE = handle(async (request: Request, { params }: Context) => {
   if (entry.loanId) throw badRequest('Parcela de empréstimo: exclua o empréstimo');
   if (entry.vehicleTaxId) throw badRequest('Parcela de imposto do veículo: exclua no módulo Carro');
   if (entry.insuranceId) throw badRequest('Parcela de seguro: exclua no módulo Carro');
-  if (entry.cardId) throw badRequest('Fatura de cartão: exclua as compras ou o cartão');
+  if (entry.cardId) throw badRequest('Fatura de cartão: exclua no módulo Cartões');
   if (entry.recurringId) throw badRequest('Lançamento recorrente: encerre a recorrência para remover');
   const deleted = await deleteEntry(id, scope);
   return json({ deleted });

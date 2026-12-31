@@ -294,8 +294,8 @@ export async function updateEntry(
     update.originalAmountCents = null;
   }
   if (data.paidAmountCents !== undefined) {
-    if (!data.paid || current.installmentTotal === null) {
-      throw badRequest('O valor pago só pode ser informado ao quitar uma parcela');
+    if (!data.paid || (current.installmentTotal === null && current.cardId === null)) {
+      throw badRequest('O valor pago só pode ser informado ao quitar uma parcela ou fatura');
     }
     const original = current.originalAmountCents ?? current.amountCents;
     update.amountCents = data.paidAmountCents;

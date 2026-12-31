@@ -57,7 +57,7 @@ export default function CartoesPage() {
           </div>
           <p className="text-lg font-semibold text-white">Nenhum cartão cadastrado</p>
           <p className="max-w-sm text-gray-400">
-            Cadastre um cartão e lance as compras: o valor da fatura aparece automaticamente no Fluxo Mensal.
+            Cadastre um cartão e lance o valor da fatura: ela aparece automaticamente no Fluxo Mensal.
           </p>
         </GlassCard>
       )}
@@ -86,8 +86,8 @@ export default function CartoesPage() {
         {deleting && (
           <div className="space-y-4">
             <p className="text-gray-300">
-              Excluir <span className="font-medium text-white">{deleting.name}</span> remove todas as compras
-              e faturas desse cartão, inclusive do Fluxo Mensal. Esta ação não pode ser desfeita.
+              Excluir <span className="font-medium text-white">{deleting.name}</span> remove todas as faturas
+              desse cartão, inclusive do Fluxo Mensal. Esta ação não pode ser desfeita.
             </p>
             <FormError message={error} />
             <div className="flex justify-end gap-2">

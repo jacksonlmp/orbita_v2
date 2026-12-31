@@ -36,8 +36,8 @@ export function CarSummary({ data }: { data: CarOverviewDTO | undefined }) {
       {!vehicle ? (
         <p className="py-6 text-center text-sm text-gray-400">Nenhum veículo cadastrado.</p>
       ) : (
-        <div className="grid items-start gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-[1.3fr_repeat(4,1fr)]">
-          <div className="flex items-center gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(8.5rem,100%),1fr))] items-start gap-4 [@container(min-width:56rem)]:grid-cols-[1.3fr_repeat(4,1fr)] [@container(min-width:56rem)]:gap-x-8">
+          <div className="col-span-full flex items-center gap-3 [@container(min-width:56rem)]:col-span-1">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white">
               <Car size={20} />
             </div>

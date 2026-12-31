@@ -95,6 +95,7 @@ export interface ReportDTO {
   categories: ReportCategoryDTO[];
   topExpenses: EntryDTO[];
   trend: { month: string; spentCents: number }[];
+  partialInvoices: { id: string; name: string; invoiceCents: number; paidCents: number }[];
   insights: InsightDTO[];
 }
 
