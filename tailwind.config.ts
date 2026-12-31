@@ -32,6 +32,22 @@ const config: Config = {
         '2xl': ['1.7rem', { lineHeight: '2.1rem' }],
         '3xl': ['2.125rem', { lineHeight: '2.5rem' }],
       },
+      keyframes: {
+        confetti: {
+          '0%': { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: '1' },
+          '85%': { opacity: '1' },
+          '100%': { transform: 'translate3d(var(--drift), 105vh, 0) rotate(720deg)', opacity: '0' },
+        },
+        pop: {
+          '0%': { transform: 'scale(0.6)', opacity: '0' },
+          '60%': { transform: 'scale(1.06)', opacity: '1' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+      },
+      animation: {
+        confetti: 'confetti 3s cubic-bezier(0.25, 0.5, 0.6, 1) both',
+        pop: 'pop 0.5s ease-out both',
+      },
       boxShadow: {
         glass: '0 1px 3px rgba(0,0,0,0.24)',
       },

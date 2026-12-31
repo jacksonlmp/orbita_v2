@@ -27,6 +27,7 @@ export const WIDGETS = [
   { id: 'insurance', name: 'Seguro', size: 6, module: 'carro.seguro' },
   { id: 'projects', name: 'Projetos', size: 6, module: 'projetos' },
   { id: 'todos', name: 'TO DO', size: 6, module: 'todos' },
+  { id: 'lists', name: 'Listas', size: 6, module: 'listas' },
   { id: 'recent', name: 'Lançamentos do mês', size: 8 },
   { id: 'calendar', name: 'Calendário', size: 4 },
 ] as const satisfies readonly { id: string; name: string; size: WidgetSize; module?: string }[];

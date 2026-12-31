@@ -10,6 +10,7 @@ import { RecentEntries } from '@/components/dashboard/recent-entries';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { UpcomingList } from '@/components/dashboard/upcoming-list';
 import { CardsOverview } from '@/components/dashboard/cards-overview';
+import { ListsSummary } from '@/components/dashboard/lists-summary';
 import { LoansOverview } from '@/components/dashboard/loans-overview';
 import { CarSummary } from '@/components/dashboard/car-overview';
 import { FuelSummary } from '@/components/dashboard/fuel-summary';
@@ -20,6 +21,7 @@ import { useOccurrences, useToggleOccurrence } from '@/hooks/todos';
 import { InsuranceSummary } from '@/components/dashboard/insurance-summary';
 import { MaintenanceSummary } from '@/components/dashboard/maintenance-summary';
 import { useCarOverview, useFuelMonth, useInsurances, useMaintenance } from '@/hooks/car';
+import { useLists } from '@/hooks/lists';
 import { useLoans } from '@/hooks/loans';
 import { ValeCard } from '@/components/dashboard/vale-card';
 import { useCards, useVale } from '@/hooks/cards';
@@ -79,6 +81,8 @@ export default function DashboardPage() {
   const todosEnabled = modules?.some((item) => item.key === 'todos' && item.enabled) ?? false;
   const projectsEnabled = modules?.some((item) => item.key === 'projetos' && item.enabled) ?? false;
   const { data: projectsOverview } = useProjectsOverview(projectsEnabled);
+  const listsEnabled = modules?.some((item) => item.key === 'listas' && item.enabled) ?? false;
+  const { data: lists } = useLists(listsEnabled);
   const todayDay = todayISO();
   const { data: todos } = useOccurrences(todayDay, addDays(todayDay, 1), true);
   const toggleTodo = useToggleOccurrence();
@@ -157,6 +161,7 @@ export default function DashboardPage() {
     todos: todosEnabled && (
       <TodoSummary items={todos} today={todayDay} onToggle={(item) => toggleTodo.mutate(item)} />
     ),
+    lists: listsEnabled && <ListsSummary lists={lists} />,
     recent: <RecentEntries entries={entries} />,
     calendar: <MiniCalendar month={month} entries={entries} />,
   };
