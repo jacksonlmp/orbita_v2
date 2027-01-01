@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BANNER_THEMES, WIDGET_IDS, type BannerTheme, type WidgetSize } from '@/domain/dashboard/layout';
+import { HABIT_MOMENTS } from '@/types/habits';
 import { LIST_TYPES } from '@/types/lists';
 import { isISODate, isMonthKey, parseISODate } from './dates';
 
@@ -449,3 +450,19 @@ export const listItemUpdateSchema = z.object({
   done: z.boolean().optional(),
   move: z.enum(['up', 'down']).optional(),
 });
+
+export const habitSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Informe o nome').max(80),
+    weekdays: z.array(z.number().int().min(0).max(6)).max(7),
+    timesPerWeek: z.number().int().min(1).max(7).nullable(),
+    moment: z.enum(HABIT_MOMENTS),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida'),
+    startDate: isoDate,
+  })
+  .refine((habit) => habit.weekdays.length > 0 || habit.timesPerWeek !== null, {
+    message: 'Escolha pelo menos um dia',
+    path: ['weekdays'],
+  });
+
+export const habitLogSchema = z.object({ day: isoDate, done: z.boolean() });

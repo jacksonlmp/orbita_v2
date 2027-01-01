@@ -10,6 +10,7 @@ import { RecentEntries } from '@/components/dashboard/recent-entries';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { UpcomingList } from '@/components/dashboard/upcoming-list';
 import { CardsOverview } from '@/components/dashboard/cards-overview';
+import { HabitsSummary } from '@/components/dashboard/habits-summary';
 import { ListsSummary } from '@/components/dashboard/lists-summary';
 import { LoansOverview } from '@/components/dashboard/loans-overview';
 import { CarSummary } from '@/components/dashboard/car-overview';
@@ -21,6 +22,7 @@ import { useOccurrences, useToggleOccurrence } from '@/hooks/todos';
 import { InsuranceSummary } from '@/components/dashboard/insurance-summary';
 import { MaintenanceSummary } from '@/components/dashboard/maintenance-summary';
 import { useCarOverview, useFuelMonth, useInsurances, useMaintenance } from '@/hooks/car';
+import { useHabits } from '@/hooks/habits';
 import { useLists } from '@/hooks/lists';
 import { useLoans } from '@/hooks/loans';
 import { ValeCard } from '@/components/dashboard/vale-card';
@@ -81,6 +83,8 @@ export default function DashboardPage() {
   const todosEnabled = modules?.some((item) => item.key === 'todos' && item.enabled) ?? false;
   const projectsEnabled = modules?.some((item) => item.key === 'projetos' && item.enabled) ?? false;
   const { data: projectsOverview } = useProjectsOverview(projectsEnabled);
+  const habitsEnabled = modules?.some((item) => item.key === 'habitos' && item.enabled) ?? false;
+  const { data: habits } = useHabits(habitsEnabled);
   const listsEnabled = modules?.some((item) => item.key === 'listas' && item.enabled) ?? false;
   const { data: lists } = useLists(listsEnabled);
   const todayDay = todayISO();
@@ -161,6 +165,7 @@ export default function DashboardPage() {
     todos: todosEnabled && (
       <TodoSummary items={todos} today={todayDay} onToggle={(item) => toggleTodo.mutate(item)} />
     ),
+    habits: habitsEnabled && <HabitsSummary habits={habits} />,
     lists: listsEnabled && <ListsSummary lists={lists} />,
     recent: <RecentEntries entries={entries} />,
     calendar: <MiniCalendar month={month} entries={entries} />,

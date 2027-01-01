@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { LayoutDashboard, LayoutGrid, Loader2, Menu } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LayoutGrid, Loader2, Menu } from 'lucide-react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -48,6 +48,30 @@ function NavItem({
   );
 }
 
+const COLLAPSED_KEY = 'orbita:sidebar-collapsed';
+
+function useCollapsedModules() {
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+      if (Array.isArray(saved)) setCollapsed(saved);
+    } catch {
+      setCollapsed([]);
+    }
+  }, []);
+
+  const toggle = (key: string) =>
+    setCollapsed((current) => {
+      const next = current.includes(key) ? current.filter((item) => item !== key) : [...current, key];
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+      return next;
+    });
+
+  return { collapsed, toggle };
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const { data: modules } = useModules();
@@ -56,6 +80,7 @@ export function Sidebar() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   const enabled = modules?.filter((module) => module.enabled) ?? [];
+  const { collapsed, toggle } = useCollapsedModules();
 
   return (
     <>
@@ -89,22 +114,42 @@ export function Sidebar() {
           {enabled.map((module) =>
             module.children.length > 0 ? (
               <div key={module.key} className="mt-3 flex flex-col gap-2">
-                <p className="mb-1 flex items-center gap-2 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 md:hidden lg:flex">
-                  {module.name}
-                </p>
-                <div className="mx-2 mb-1 hidden border-t border-white/10 md:block lg:hidden" />
-                {module.children
-                  .filter((child) => child.enabled)
-                  .map((child) => (
-                    <NavItem
-                      key={child.key}
-                      nested
-                      href={child.href}
-                      label={child.name}
-                      icon={<ModuleIcon name={child.icon} size={20} />}
-                      active={pathname === child.href}
-                    />
-                  ))}
+                <div className="mx-2 hidden border-t border-white/10 md:block lg:hidden" />
+                <button
+                  type="button"
+                  title={module.name}
+                  aria-label={module.name}
+                  aria-expanded={!collapsed.includes(module.key)}
+                  onClick={() => toggle(module.key)}
+                  className={clsx(
+                    'flex h-8 shrink-0 items-center justify-between gap-2 rounded-lg px-3 text-xs font-semibold uppercase tracking-wider transition hover:bg-white/5 hover:text-gray-100 md:justify-center lg:justify-between',
+                    collapsed.includes(module.key) && module.children.some((child) => pathname === child.href)
+                      ? 'text-white'
+                      : 'text-gray-400',
+                  )}
+                >
+                  <span className="md:hidden lg:inline">{module.name}</span>
+                  <ChevronDown
+                    size={16}
+                    className={clsx(
+                      'shrink-0 transition-transform',
+                      collapsed.includes(module.key) && '-rotate-90',
+                    )}
+                  />
+                </button>
+                {!collapsed.includes(module.key) &&
+                  module.children
+                    .filter((child) => child.enabled)
+                    .map((child) => (
+                      <NavItem
+                        key={child.key}
+                        nested
+                        href={child.href}
+                        label={child.name}
+                        icon={<ModuleIcon name={child.icon} size={20} />}
+                        active={pathname === child.href}
+                      />
+                    ))}
               </div>
             ) : (
               <NavItem

@@ -83,6 +83,20 @@ export const MODULE_CATALOG: ModuleDefinition[] = [
     defaultEnabled: false,
   },
   {
+    key: 'habitos',
+    name: 'Hábitos',
+    description: 'Rotinas diárias, sequências e constância.',
+    icon: 'flame',
+    href: '/habitos',
+    children: [
+      { key: 'habitos-hoje', name: 'Hoje', icon: 'calendar-check', href: '/habitos', fixed: true },
+      { key: 'habitos-historico', name: 'Histórico', icon: 'calendar-days', href: '/habitos/historico' },
+      { key: 'habitos-relatorios', name: 'Relatórios', icon: 'bar-chart', href: '/habitos/relatorios' },
+    ],
+    implemented: true,
+    defaultEnabled: true,
+  },
+  {
     key: 'listas',
     name: 'Listas',
     description: 'Metas, compras, estudos e outras listas para marcar.',
