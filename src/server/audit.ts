@@ -37,6 +37,8 @@ const RULES: Rule[] = [
   [/^\/api\/entries/, 'Entry', 'lançamento'],
   [/^\/api\/installments/, 'Entry', 'parcelamento'],
   [/^\/api\/list-items/, 'ListItem', 'item de lista'],
+  [/^\/api\/habits\/[^/]+\/log/, null, 'marcação de hábito'],
+  [/^\/api\/habits/, 'Habit', 'hábito'],
   [/^\/api\/lists\/[^/]+\/copy/, 'List', 'cópia de lista'],
   [/^\/api\/lists\/[^/]+\/items/, 'ListItem', 'item de lista'],
   [/^\/api\/lists\/[^/]+\/reset/, null, 'marcações da lista'],

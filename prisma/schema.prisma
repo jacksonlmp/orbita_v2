@@ -497,6 +497,8 @@ model User {
   milestoneItems      Milestone[]
   listItems           List[]
   listEntryItems      ListItem[]
+  habitItems          Habit[]
+  habitLogItems       HabitLog[]
 }
 
 model List {
@@ -533,6 +535,34 @@ model ListItem {
 
   @@index([listId])
   @@index([parentId])
+  @@index([userId])
+}
+
+model Habit {
+  id           String     @id @default(cuid())
+  name         String
+  weekdays     String     @default("0,1,2,3,4,5,6")
+  timesPerWeek Int?
+  moment       String     @default("ANY")
+  color        String
+  startDate    String
+  createdAt    DateTime   @default(now())
+  logs         HabitLog[]
+  userId       String?
+  user         User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model HabitLog {
+  id      String  @id @default(cuid())
+  habitId String
+  habit   Habit   @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  day     String
+  userId  String?
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, day])
   @@index([userId])
 }
 
